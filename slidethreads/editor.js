@@ -78,12 +78,11 @@ function pythonBox(b,e) {
   if(editing || e.presentation==='live') {
     const code=node('textarea'), pane=node('div'), play=node('button');pane.className='code-pane';
     code.setAttribute('aria-label','Python code: '+e.src);code.spellcheck=false;code.disabled=true;
-    code.readOnly=!editing;
     play.className='play';play.title=editing?'Run Python (Shift+Enter)':'Run Python';play.setAttribute('aria-label',play.title);play.textContent='▶';play.disabled=true;
     pane.append(code,play);b.append(pane);sourceFor(e.src).ready.then(doc=>{
       code.value=doc.text;code.disabled=false;play.disabled=false;code.dataset.src=e.src;
+      code.oninput=()=>{doc.text=code.value;changed();for(const peer of $('canvas').querySelectorAll('textarea[data-src]'))if(peer!==code&&peer.dataset.src===e.src)peer.value=doc.text;};
       if(editing){
-        code.oninput=()=>{doc.text=code.value;changed();for(const peer of $('canvas').querySelectorAll('textarea[data-src]'))if(peer!==code&&peer.dataset.src===e.src)peer.value=doc.text;};
         code.onkeydown=ev=>{if(ev.shiftKey&&ev.key==='Enter'){ev.preventDefault();if(!ev.repeat)runCell(e);}};
       }
       play.onclick=()=>runCell(e);
@@ -181,5 +180,11 @@ $('removeSlide').onclick=()=>{if(deck.slides.length>1&&confirm('Remove this slid
 $('add').onclick=()=>{const type=$('kind').value,e={id:uid(),type,x:80,y:80,w:400,h:120};if(['text','markdown','latex'].includes(type))e.content={text:'Your text',markdown:'**Markdown**',latex:'a^2+b^2=c^2'}[type];if(['image','video','python'].includes(type))e.src={image:'assets/image.png',video:'assets/video.mp4',python:`code/cell-${e.id}.py`}[type];slide().elements.push(e);selected=e.id;changed();draw();};
 function present(on){if(on)liveOutputs=new Map();document.body.classList.toggle('present',on);draw();}
 $('present').onclick=()=>present(true);$('exit').onclick=()=>present(false);$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
-onkeydown=e=>{if(document.body.classList.contains('present')){if(e.key==='Escape')present(false);if(e.key==='ArrowRight')jump(index+1);if(e.key==='ArrowLeft')jump(index-1);}};
+onkeydown=e=>{
+  if(!presenting())return;
+  if(e.key==='Escape')return present(false);
+  if(e.target instanceof HTMLTextAreaElement)return;
+  if(e.key==='ArrowRight')jump(index+1);
+  if(e.key==='ArrowLeft')jump(index-1);
+};
 onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue='';}};new ResizeObserver(fit).observe($('stage'));load();
