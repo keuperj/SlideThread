@@ -14,9 +14,10 @@ Open the loopback address printed in the terminal. Click **▶** in the lower-ri
 
 ## Edit on the slide
 
-- Double-click text, Markdown, or LaTeX to edit the source where it appears. Click away to preview it. Double-click a shape or arrow to change its fill, or an image or video to change its `assets/` path.
+- Double-click text, Markdown, or LaTeX to edit its source. Press **Shift+Enter** to render it in place; plain Enter still inserts a newline. The same shortcut applies a shape or arrow’s fill and an image or video’s `assets/` path. Clicking away still previews your edits.
 - Select any object and drag its move or resize handle to adjust its layout. The inspector remains available for precise coordinates.
 - Type directly in a Python box. **Shift+Enter** and **▶** both run the visible code in the shared workspace. Running does not write files. **Save** persists layout and code drafts; it checks edited Python files for external changes first.
+- Select a Python box and choose **During presentation** in the inspector. **Output only** (the default) hides the source and shows the latest session output; run it in the editor before presenting. **Show code + Play** shows read-only code and starts each presentation with no output. Press **▶** to run it; returning to the slide shows that result without rerunning. Neither mode executes Python on slide entry. In deck JSON, the optional `presentation` field on a Python element is `"output"` or `"live"`.
 
 ```sh
 python3 -m slidethreads init my-talk

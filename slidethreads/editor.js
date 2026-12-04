@@ -4,6 +4,8 @@ const kinds = 'text rectangle ellipse arrow image video markdown latex python'.s
 const outputs = new Map(), renders = new Map();
 const sources = new Map(), running = new Set();
 const presenting = () => document.body.classList.contains('present');
+let liveOutputs = new Map();
+const visibleOutput = e => (presenting() && e.presentation==='live' ? liveOutputs : outputs).get(e.id);
 let deck, revision, index = 0, selected, dirty = false, change = 0;
 const slide = () => deck.slides[index], uid = () => crypto.randomUUID();
 const say = text => $('status').textContent = text;
@@ -58,31 +60,36 @@ function showOutput(box,out) {
 }
 async function runCell(e) {
   if(running.has(e.id))return;running.add(e.id);
-  const src=e.src, session=deck;
+  const src=e.src, session=deck, live=presenting() && e.presentation==='live' ? liveOutputs : null;
   try {
     say('Running Python…');const doc=await sourceFor(src).ready;
     const out=await api('run',{src,source:doc.text});
     if(deck!==session||e.src!==src)return;
     outputs.set(e.id,out);
+    if(live)live.set(e.id,out);
     const view=$('canvas').querySelector(`[data-id="${CSS.escape(e.id)}"] .output`);
-    if(view)showOutput(view,out);
+    if(view)showOutput(view,visibleOutput(e));
     say(out.error?'Cell failed':dirty?'Cell finished · unsaved edits':'Cell finished');
   } catch(err){say(err.message);} finally {running.delete(e.id);}
 }
 function pythonBox(b,e) {
   b.classList.add('python');const out=node('div');out.className='output';
-  if(!presenting()) {
+  const editing=!presenting();
+  if(editing || e.presentation==='live') {
     const code=node('textarea'), pane=node('div'), play=node('button');pane.className='code-pane';
     code.setAttribute('aria-label','Python code: '+e.src);code.spellcheck=false;code.disabled=true;
-    play.className='play';play.title='Run Python (Shift+Enter)';play.setAttribute('aria-label',play.title);play.textContent='▶';play.disabled=true;
+    code.readOnly=!editing;
+    play.className='play';play.title=editing?'Run Python (Shift+Enter)':'Run Python';play.setAttribute('aria-label',play.title);play.textContent='▶';play.disabled=true;
     pane.append(code,play);b.append(pane);sourceFor(e.src).ready.then(doc=>{
       code.value=doc.text;code.disabled=false;play.disabled=false;code.dataset.src=e.src;
-      code.oninput=()=>{doc.text=code.value;changed();for(const peer of $('canvas').querySelectorAll('textarea[data-src]'))if(peer!==code&&peer.dataset.src===e.src)peer.value=doc.text;};
-      code.onkeydown=ev=>{if(ev.shiftKey&&ev.key==='Enter'){ev.preventDefault();if(!ev.repeat)runCell(e);}};
+      if(editing){
+        code.oninput=()=>{doc.text=code.value;changed();for(const peer of $('canvas').querySelectorAll('textarea[data-src]'))if(peer!==code&&peer.dataset.src===e.src)peer.value=doc.text;};
+        code.onkeydown=ev=>{if(ev.shiftKey&&ev.key==='Enter'){ev.preventDefault();if(!ev.repeat)runCell(e);}};
+      }
       play.onclick=()=>runCell(e);
     }).catch(err=>{code.placeholder=err.message;say(err.message);});
   }
-  b.append(out);showOutput(out,outputs.get(e.id));
+  b.append(out);showOutput(out,visibleOutput(e));
 }
 function objectView(b,e) {
     if(e.type==='text') b.textContent=e.content;
@@ -109,7 +116,7 @@ function inlineEdit(view,e) {
   // Detach the preview so a pending Markdown render cannot cover the editor.
   const holder=view.parentNode;view.remove();holder.prepend(input);input.focus();
   input.oninput=()=>{e[key]=input.value;changed();properties(e);};
-  input.onkeydown=ev=>{if(ev.key==='Escape'||(ev.key==='Enter'&&(key!=='content'||ev.ctrlKey||ev.metaKey))){ev.preventDefault();input.blur();}};
+  input.onkeydown=ev=>{if(ev.key==='Escape'||(ev.key==='Enter'&&(key!=='content'||ev.shiftKey||ev.ctrlKey||ev.metaKey))){ev.preventDefault();ev.stopPropagation();holder.focus();}};
   input.onblur=()=>{const fresh=node('div');fresh.className='object-view';input.replaceWith(fresh);objectView(fresh,e);};
 }
 function paint() {
@@ -124,7 +131,7 @@ function paint() {
       b.onpointerdown=b.onfocusin=()=>selectObject(e);
       const edit=()=>{if(e.type==='python')b.querySelector('textarea')?.focus();else if(b.firstChild.classList.contains('object-view'))inlineEdit(b.firstChild,e);};
       b.ondblclick=ev=>{if(!ev.target.closest('button,input,textarea'))edit();};
-      b.onkeydown=ev=>{if(ev.target===b&&ev.key==='Enter'){ev.preventDefault();edit();}};
+      b.onkeydown=ev=>{if(ev.target===b&&ev.key==='Enter'&&!ev.shiftKey&&!ev.repeat){ev.preventDefault();edit();}};
       handle(b,e,false);handle(b,e,true);
     }
   }
@@ -136,12 +143,19 @@ function properties(e) {
     const numeric=['x','y','w','h','size'].includes(key); if(numeric) el.type='number';
     el.value=e[key]??(key==='size'?30:''); el.oninput=()=>{let v=numeric?el.valueAsNumber:el.value;
       if(numeric && (!Number.isFinite(v)||(['w','h','size'].includes(key)&&v<=0)))return;
-      e[key]=v;changed();paint();};label.append(el);parent.append(label);
+      e[key]=v;changed();paint();};
+    el.onkeydown=ev=>{if(ev.shiftKey&&ev.key==='Enter'){ev.preventDefault();el.blur();}};
+    label.append(el);parent.append(label);
   };
   const grid=node('div');grid.className='grid';box.append(grid);['x','y','w','h'].forEach(k=>field(k,grid));
   if('content' in e) field('content'); if('src' in e) field('src');
   if(e.type==='text')field('size'); if(['text','rectangle','ellipse','arrow'].includes(e.type))field('color');
-  if(e.type==='python') {const run=node('button');run.textContent='Run Python';run.onclick=()=>runCell(e);box.append(run);}
+  if(e.type==='python') {
+    const label=node('label'),mode=node('select');label.textContent='During presentation';
+    mode.append(option('output','Output only'),option('live','Show code + Play'));mode.value=e.presentation??'output';
+    mode.onchange=()=>{e.presentation=mode.value;changed();};label.append(mode);box.append(label);
+    const run=node('button');run.textContent='Run Python';run.onclick=()=>runCell(e);box.append(run);
+  }
   const del=node('button');del.textContent='Remove object';del.onclick=()=>{slide().elements=slide().elements.filter(it=>it!==e);selected=null;changed();draw();};box.append(del);
 }
 function draw(){
@@ -165,7 +179,7 @@ $('title').oninput=e=>{deck.title=e.target.value;changed();};$('slideTitle').oni
 $('addSlide').onclick=()=>{deck.slides.splice(index+1,0,{id:uid(),title:'Untitled slide',elements:[]});changed();jump(index+1);};
 $('removeSlide').onclick=()=>{if(deck.slides.length>1&&confirm('Remove this slide?')){deck.slides.splice(index,1);changed();jump(index);}};
 $('add').onclick=()=>{const type=$('kind').value,e={id:uid(),type,x:80,y:80,w:400,h:120};if(['text','markdown','latex'].includes(type))e.content={text:'Your text',markdown:'**Markdown**',latex:'a^2+b^2=c^2'}[type];if(['image','video','python'].includes(type))e.src={image:'assets/image.png',video:'assets/video.mp4',python:`code/cell-${e.id}.py`}[type];slide().elements.push(e);selected=e.id;changed();draw();};
-function present(on){document.body.classList.toggle('present',on);draw();}
+function present(on){if(on)liveOutputs=new Map();document.body.classList.toggle('present',on);draw();}
 $('present').onclick=()=>present(true);$('exit').onclick=()=>present(false);$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
 onkeydown=e=>{if(document.body.classList.contains('present')){if(e.key==='Escape')present(false);if(e.key==='ArrowRight')jump(index+1);if(e.key==='ArrowLeft')jump(index-1);}};
 onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue='';}};new ResizeObserver(fit).observe($('stage'));load();

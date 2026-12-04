@@ -38,6 +38,8 @@ def validate(deck, root):
                 n = e.get(key)
                 require(type(n) in (int, float) and math.isfinite(n) and (key in ('x','y') or n > 0), 'Invalid geometry')
             kind = e['type']
+            if kind == 'python':
+                require(e.get('presentation', 'output') in ('output', 'live'), 'Invalid Python presentation mode')
             if kind in ('text', 'markdown', 'latex'):
                 require(isinstance(e.get('content'), str), 'Missing content')
             if kind in ('image', 'video', 'python'):
