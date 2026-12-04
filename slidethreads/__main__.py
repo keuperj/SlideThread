@@ -26,13 +26,13 @@ class Workspace:
             self.process.stdout.close()
             self.process = None
 
-    def run(self, path):
+    def run(self, path, source=None):
         with self.lock:
             if not self.process or self.process.poll() is not None:
                 self.stop()
                 subprocess.run(['uv', 'sync'], cwd=self.root, check=True, timeout=180)
                 self.process = subprocess.Popen([self.root / '.venv/bin/python', '-u', HERE / 'worker.py'], cwd=self.root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-            self.process.stdin.write(json.dumps(str(path)) + '\n')
+            self.process.stdin.write(json.dumps({'path': str(path), 'source': source}) + '\n')
             self.process.stdin.flush()
             return json.loads(self.process.stdout.readline())
 
@@ -74,13 +74,30 @@ def serve(root, port):
                 length = int(self.headers['Content-Length'])
                 require(0 < length <= 4_000_000, 'Request size exceeds limit')
                 data = json.loads(self.rfile.read(length))
+                if path == '/api/source':
+                    file = local_file(root, data['src'], 'code')
+                    raw = file.read_bytes() if file.exists() else None
+                    return self.send({'text': raw.decode('utf-8') if raw is not None else '',
+                                      'revision': revision(raw) if raw is not None else None})
                 if path == '/api/save':
                     raw = encode(validate(data['deck'], root))
                     with writes:
                         if revision((root/'deck.json').read_bytes()) != data['revision']:
                             return self.send({'error':'Deck changed on disk. Save a copy of your edits before reloading.'}, status=409)
+                        files = {}
+                        versions = {}
+                        for src, edit in data.get('sources', {}).items():
+                            file = local_file(root, src, 'code')
+                            current = revision(file.read_bytes()) if file.exists() else None
+                            if current != edit['revision']:
+                                return self.send({'error':f'{src} changed on disk. Copy your draft before reloading.'}, status=409)
+                            files[file] = edit['text'].encode('utf-8')
+                            versions[src] = revision(files[file])
+                        for file, content in files.items():
+                            file.parent.mkdir(parents=True, exist_ok=True)
+                            atomic(file, content)
                         atomic(root/'deck.json', raw)
-                    return self.send({'revision': revision(raw)})
+                    return self.send({'revision': revision(raw), 'sources': versions})
                 if path == '/api/render':
                     math = data['type'] == 'latex'
                     text = '\\[' + data['content'] + '\\]' if math else data['content']
@@ -88,7 +105,7 @@ def serve(root, port):
                     return self.send({'html':out.stdout})
                 if path == '/api/run':
                     file = local_file(root, data['src'], 'code')
-                    return self.send(workspace.run(file))
+                    return self.send(workspace.run(file, data.get('source')))
                 return self.send({}, status=404)
             except Exception as exc:
                 self.send({'error':str(exc)}, status=400)

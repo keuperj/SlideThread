@@ -14,9 +14,10 @@ for line in sys.stdin:
     result = {}
     try:
         with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-            path = Path(json.loads(line))
+            cell = json.loads(line)
+            path = Path(cell['path'])
             scope['__file__'] = str(path)
-            tree = ast.parse(path.read_text(), str(path))
+            tree = ast.parse(cell['source'] if cell['source'] is not None else path.read_text(), str(path))
             expr = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
             exec(compile(tree, str(path), 'exec'), scope)
             value = eval(compile(ast.Expression(expr.value), str(path), 'eval'), scope) if expr else None

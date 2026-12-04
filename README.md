@@ -10,7 +10,13 @@ On Linux or macOS, install Python 3.10+, `uv` (Python cells), and `pandoc` (Mark
 python3 -m slidethreads serve examples/field-notes
 ```
 
-Open the loopback address printed in the terminal. Select the Python object on slide 1, click **Run Python**, then run the object on slide 2. Hover a bar to see its observation. **Present** hides the editing panels; use the arrow keys to navigate and Escape to return.
+Open the loopback address printed in the terminal. Click **▶** in the lower-right corner of the first Python code box, then run the cell on slide 2. Hover a bar to see its observation. **Present** hides the editing controls and shows cell output; use the arrow keys to navigate and Escape to return.
+
+## Edit on the slide
+
+- Double-click text, Markdown, or LaTeX to edit the source where it appears. Click away to preview it. Double-click a shape or arrow to change its fill, or an image or video to change its `assets/` path.
+- Select any object and drag its move or resize handle to adjust its layout. The inspector remains available for precise coordinates.
+- Type directly in a Python box. **Shift+Enter** and **▶** both run the visible code in the shared workspace. Running does not write files. **Save** persists layout and code drafts; it checks edited Python files for external changes first.
 
 ```sh
 python3 -m slidethreads init my-talk

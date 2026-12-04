@@ -2,6 +2,8 @@
 const $ = id => document.getElementById(id), node = tag => document.createElement(tag);
 const kinds = 'text rectangle ellipse arrow image video markdown latex python'.split(' ');
 const outputs = new Map(), renders = new Map();
+const sources = new Map(), running = new Set();
+const presenting = () => document.body.classList.contains('present');
 let deck, revision, index = 0, selected, dirty = false, change = 0;
 const slide = () => deck.slides[index], uid = () => crypto.randomUUID();
 const say = text => $('status').textContent = text;
@@ -21,13 +23,68 @@ function frame(html, scripts=false) {
   const f=node('iframe'); f.setAttribute('sandbox',scripts?'allow-scripts':''); f.title=scripts?'Interactive Python output':'Rendered content';
   f.srcdoc=html; return f;
 }
-function paint() {
-  const c=$('canvas'); c.replaceChildren();
-  for(const e of slide().elements) {
-    const b=node('div'); b.className='obj'+(selected===e.id && !document.body.classList.contains('present')?' selected':'');
-    Object.assign(b.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px',fontSize:(e.size||30)+'px',color:e.color||''});
-    b.onclick=()=>{if(!document.body.classList.contains('present') && selected!==e.id){selected=e.id;draw();}};
-    c.append(b);
+function selectObject(e) {
+  if(selected===e.id)return;
+  selected=e.id; $('objects').value=e.id; properties(e);
+  for(const b of $('canvas').children)b.classList.toggle('selected',b.dataset.id===e.id);
+}
+function handle(b,e,resize) {
+  const h=node('button'); h.className='handle '+(resize?'resize':'move');
+  h.title=resize?'Resize object':'Move object'; h.textContent=resize?'↘':'✥'; b.append(h);
+  h.onpointerdown=ev=>{
+    if(ev.button!==0)return; ev.preventDefault(); h.setPointerCapture(ev.pointerId);
+    const scale=$('canvas').getBoundingClientRect().width/960;
+    const [a,z]=resize?['w','h']:['x','y'], startA=e[a],startZ=e[z];
+    h.onpointermove=p=>{
+      const value=(start,delta)=>Math.max(resize?1:-Infinity,Math.round(start+delta/scale));
+      e[a]=value(startA,p.clientX-ev.clientX); e[z]=value(startZ,p.clientY-ev.clientY);
+      b.style[resize?'width':'left']=e[a]+'px'; b.style[resize?'height':'top']=e[z]+'px';
+      properties(e);changed();
+    };
+    h.onlostpointercapture=()=>{h.onpointermove=null;};
+  };
+}
+function sourceFor(src) {
+  if(!sources.has(src)) {
+    const doc={};sources.set(src,doc);
+    doc.ready=api('source',{src}).then(r=>Object.assign(doc,r,{saved:r.text}));
+  }
+  return sources.get(src);
+}
+function showOutput(box,out) {
+  box.replaceChildren();box.hidden=!out;if(!out)return;
+  if(out.text||out.error){const pre=node('pre');pre.textContent=(out.text||'')+(out.error||'');box.append(pre);}
+  if(out.html)box.append(frame(out.html,true));
+}
+async function runCell(e) {
+  if(running.has(e.id))return;running.add(e.id);
+  const src=e.src, session=deck;
+  try {
+    say('Running Python…');const doc=await sourceFor(src).ready;
+    const out=await api('run',{src,source:doc.text});
+    if(deck!==session||e.src!==src)return;
+    outputs.set(e.id,out);
+    const view=$('canvas').querySelector(`[data-id="${CSS.escape(e.id)}"] .output`);
+    if(view)showOutput(view,out);
+    say(out.error?'Cell failed':dirty?'Cell finished · unsaved edits':'Cell finished');
+  } catch(err){say(err.message);} finally {running.delete(e.id);}
+}
+function pythonBox(b,e) {
+  b.classList.add('python');const out=node('div');out.className='output';
+  if(!presenting()) {
+    const code=node('textarea'), pane=node('div'), play=node('button');pane.className='code-pane';
+    code.setAttribute('aria-label','Python code: '+e.src);code.spellcheck=false;code.disabled=true;
+    play.className='play';play.title='Run Python (Shift+Enter)';play.setAttribute('aria-label',play.title);play.textContent='▶';play.disabled=true;
+    pane.append(code,play);b.append(pane);sourceFor(e.src).ready.then(doc=>{
+      code.value=doc.text;code.disabled=false;play.disabled=false;code.dataset.src=e.src;
+      code.oninput=()=>{doc.text=code.value;changed();for(const peer of $('canvas').querySelectorAll('textarea[data-src]'))if(peer!==code&&peer.dataset.src===e.src)peer.value=doc.text;};
+      code.onkeydown=ev=>{if(ev.shiftKey&&ev.key==='Enter'){ev.preventDefault();if(!ev.repeat)runCell(e);}};
+      play.onclick=()=>runCell(e);
+    }).catch(err=>{code.placeholder=err.message;say(err.message);});
+  }
+  b.append(out);showOutput(out,outputs.get(e.id));
+}
+function objectView(b,e) {
     if(e.type==='text') b.textContent=e.content;
     else if(['rectangle','ellipse','arrow'].includes(e.type)) {
       b.style.background=e.color||'#65a484';
@@ -36,13 +93,39 @@ function paint() {
     } else if(['image','video'].includes(e.type)) {
       const m=node(e.type==='image'?'img':'video'); m.src='/'+e.src.split('/').map(encodeURIComponent).join('/'); m.controls=true; b.append(m);
     } else if(e.type==='python') {
-      const out=outputs.get(e.id), pre=node('pre'); pre.textContent=out ? (out.text||'')+(out.error||'') : `Python · ${e.src}\nSelect this cell and choose Run.`;
-      if(pre.textContent) b.append(pre); if(out?.html) b.append(frame(out.html,true));
-      b.style.overflow='auto';
+      pythonBox(b,e);
     } else {
       const key=JSON.stringify([e.type,e.content]);
       if(!renders.has(key)) renders.set(key,api('render',{type:e.type,content:e.content}));
       renders.get(key).then(r=>b.append(frame('<meta charset="utf-8"><style>body{margin:0;font:20px/1.4 system-ui;color:#192f27}body>:first-child{margin-top:0}math{font-size:1.4em}</style>'+r.html))).catch(err=>{b.textContent=err.message;renders.delete(key);});
+    }
+}
+function inlineEdit(view,e) {
+  if(view.querySelector('.inline-edit'))return;
+  const key='content' in e?'content':'src' in e?'src':'color';
+  const input=node(key==='content'?'textarea':'input');input.className='inline-edit';
+  if(key==='color' && /^#[0-9a-f]{6}$/i.test(e.color||'#65a484'))input.type='color';
+  input.setAttribute('aria-label',`${e.type} ${key}`);input.value=e[key]??'#65a484';
+  // Detach the preview so a pending Markdown render cannot cover the editor.
+  const holder=view.parentNode;view.remove();holder.prepend(input);input.focus();
+  input.oninput=()=>{e[key]=input.value;changed();properties(e);};
+  input.onkeydown=ev=>{if(ev.key==='Escape'||(ev.key==='Enter'&&(key!=='content'||ev.ctrlKey||ev.metaKey))){ev.preventDefault();input.blur();}};
+  input.onblur=()=>{const fresh=node('div');fresh.className='object-view';input.replaceWith(fresh);objectView(fresh,e);};
+}
+function paint() {
+  const c=$('canvas');c.replaceChildren();
+  for(const e of slide().elements){
+    const b=node('div'),view=node('div');view.className='object-view';b.dataset.id=e.id;
+    b.className='obj'+(selected===e.id&&!presenting()?' selected':'');
+    Object.assign(b.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px',fontSize:(e.size||30)+'px',color:e.color||''});
+    c.append(b);b.append(view);objectView(view,e);
+    if(!presenting()){
+      b.tabIndex=0;b.title=e.type==='python'?'Edit Python directly':'Double-click to edit';
+      b.onpointerdown=b.onfocusin=()=>selectObject(e);
+      const edit=()=>{if(e.type==='python')b.querySelector('textarea')?.focus();else if(b.firstChild.classList.contains('object-view'))inlineEdit(b.firstChild,e);};
+      b.ondblclick=ev=>{if(!ev.target.closest('button,input,textarea'))edit();};
+      b.onkeydown=ev=>{if(ev.target===b&&ev.key==='Enter'){ev.preventDefault();edit();}};
+      handle(b,e,false);handle(b,e,true);
     }
   }
 }
@@ -58,7 +141,7 @@ function properties(e) {
   const grid=node('div');grid.className='grid';box.append(grid);['x','y','w','h'].forEach(k=>field(k,grid));
   if('content' in e) field('content'); if('src' in e) field('src');
   if(e.type==='text')field('size'); if(['text','rectangle','ellipse','arrow'].includes(e.type))field('color');
-  if(e.type==='python') {const run=node('button');run.textContent='Run Python';run.onclick=async()=>{run.disabled=true;say('Running Python…');try{outputs.set(e.id,await api('run',{src:e.src}));paint();say(outputs.get(e.id).error?'Cell failed':'Cell finished');}catch(err){say(err.message);}finally{run.disabled=false;}};box.append(run);}
+  if(e.type==='python') {const run=node('button');run.textContent='Run Python';run.onclick=()=>runCell(e);box.append(run);}
   const del=node('button');del.textContent='Remove object';del.onclick=()=>{slide().elements=slide().elements.filter(it=>it!==e);selected=null;changed();draw();};box.append(del);
 }
 function draw(){
@@ -68,13 +151,20 @@ function draw(){
   $('objects').value=selected||'';properties(slide().elements.find(e=>e.id===selected));
   $('position').textContent=`Slide ${index+1} of ${deck.slides.length}`;paint();fit();
 }
-async function load(){if(dirty&&!confirm('Discard unsaved browser edits and reload files?'))return;try{const r=await api('deck');deck=r.deck;revision=r.revision;dirty=false;outputs.clear();jump(index);say('Loaded from disk');}catch(err){say(err.message);}}
-$('reload').onclick=load;$('save').onclick=async()=>{const at=change;try{const r=await api('save',{deck,revision});revision=r.revision;if(at===change)dirty=false;say(dirty?'Unsaved edits':'Saved');}catch(err){say(err.message);}};
+async function load(){if(dirty&&!confirm('Discard unsaved browser edits and reload files?'))return;try{const r=await api('deck');deck=r.deck;revision=r.revision;dirty=false;outputs.clear();sources.clear();jump(index);say('Loaded from disk');}catch(err){say(err.message);}}
+$('reload').onclick=load;$('save').onclick=async()=>{
+  const at=change, edits=Object.create(null);$('save').disabled=true;
+  for(const s of deck.slides)for(const e of s.elements){const doc=e.type==='python'&&sources.get(e.src);if(doc&&(doc.text!==doc.saved||doc.revision===null))edits[e.src]={text:doc.text,revision:doc.revision};}
+  try{const r=await api('save',{deck,revision,sources:edits});revision=r.revision;
+    for(const [src,rev] of Object.entries(r.sources)){const doc=sources.get(src);doc.revision=rev;doc.saved=edits[src].text;}
+    if(at===change)dirty=false;say(dirty?'Unsaved edits':'Saved');
+  }catch(err){say(err.message);}finally{$('save').disabled=false;}
+};
 $('objects').onchange=e=>{selected=e.target.value;draw();}; $('kind').append(...kinds.map(k=>option(k,k)));
 $('title').oninput=e=>{deck.title=e.target.value;changed();};$('slideTitle').oninput=e=>{slide().title=e.target.value;changed();$('slides').children[index].textContent=`${index+1}  ${slide().title}`;};
 $('addSlide').onclick=()=>{deck.slides.splice(index+1,0,{id:uid(),title:'Untitled slide',elements:[]});changed();jump(index+1);};
 $('removeSlide').onclick=()=>{if(deck.slides.length>1&&confirm('Remove this slide?')){deck.slides.splice(index,1);changed();jump(index);}};
-$('add').onclick=()=>{const type=$('kind').value,e={id:uid(),type,x:80,y:80,w:400,h:120};if(['text','markdown','latex'].includes(type))e.content={text:'Your text',markdown:'**Markdown**',latex:'a^2+b^2=c^2'}[type];if(['image','video','python'].includes(type))e.src={image:'assets/image.png',video:'assets/video.mp4',python:'code/cell.py'}[type];slide().elements.push(e);selected=e.id;changed();draw();};
+$('add').onclick=()=>{const type=$('kind').value,e={id:uid(),type,x:80,y:80,w:400,h:120};if(['text','markdown','latex'].includes(type))e.content={text:'Your text',markdown:'**Markdown**',latex:'a^2+b^2=c^2'}[type];if(['image','video','python'].includes(type))e.src={image:'assets/image.png',video:'assets/video.mp4',python:`code/cell-${e.id}.py`}[type];slide().elements.push(e);selected=e.id;changed();draw();};
 function present(on){document.body.classList.toggle('present',on);draw();}
 $('present').onclick=()=>present(true);$('exit').onclick=()=>present(false);$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
 onkeydown=e=>{if(document.body.classList.contains('present')){if(e.key==='Escape')present(false);if(e.key==='ArrowRight')jump(index+1);if(e.key==='ArrowLeft')jump(index-1);}};
