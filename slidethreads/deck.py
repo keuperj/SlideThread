@@ -1,0 +1,73 @@
+import hashlib
+import json
+import math
+import os
+import re
+import tempfile
+from pathlib import Path
+
+
+KINDS = 'text rectangle ellipse arrow image video markdown latex python'.split()
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def local_file(root, name, directory):
+    require(isinstance(name, str) and name.startswith(directory + '/'), f'Expected {directory}/ path')
+    path = (root / name).resolve()
+    require(path.is_relative_to(root / directory), 'Path outside deck area')
+    return path
+
+
+def validate(deck, root):
+    require(deck.get('version') == 1 and isinstance(deck.get('title'), str), 'Expected version 1 and title')
+    require(isinstance(deck.get('slides'), list) and deck['slides'], 'At least one slide required')
+    ids = set()
+    for slide in deck['slides']:
+        require(isinstance(slide.get('title'), str) and isinstance(slide.get('elements'), list), 'Invalid slide')
+        for item in [slide, *slide['elements']]:
+            key = item.get('id')
+            require(isinstance(key, str) and re.fullmatch(r'[\w-]+', key) and key not in ids, 'IDs must be unique')
+            ids.add(key)
+        for e in slide['elements']:
+            require(e.get('type') in KINDS, 'Unknown element type')
+            for key in ('x', 'y', 'w', 'h'):
+                n = e.get(key)
+                require(type(n) in (int, float) and math.isfinite(n) and (key in ('x','y') or n > 0), 'Invalid geometry')
+            kind = e['type']
+            if kind in ('text', 'markdown', 'latex'):
+                require(isinstance(e.get('content'), str), 'Missing content')
+            if kind in ('image', 'video', 'python'):
+                local_file(root, e.get('src'), 'code' if kind == 'python' else 'assets')
+    return deck
+
+
+def encode(value):
+    return (json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False) + '\n').encode()
+
+
+def revision(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def atomic(path, raw):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as f:
+        f.write(raw)
+    os.replace(f.name, path)
+
+
+def snapshot(root):
+    raw = (root / 'deck.json').read_bytes()
+    return {'deck': validate(json.loads(raw), root), 'revision': revision(raw)}
+
+
+def initialize(root):
+    root.mkdir(exist_ok=True, parents=True)
+    require(not any(root.iterdir()), 'Choose an empty deck directory')
+    (root / 'assets').mkdir()
+    (root / 'code').mkdir()
+    (root / 'pyproject.toml').write_text('[project]\nname = "slide-workspace"\nversion = "0.1.0"\nrequires-python = ">=3.10"\ndependencies = []\n')
+    (root / 'deck.json').write_bytes(encode({'version': 1, 'title': root.name, 'slides': [{'id':'intro','title':'Opening','elements':[{'id':'heading','type':'text','content':root.name,'x':80,'y':190,'w':800,'h':120,'size':60}]}]}))

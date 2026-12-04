@@ -1,1 +1,32 @@
-# SlideThread
+# SlideThreads
+
+A local-first slide studio for people and coding agents. The deck folder is the document: no account, conversion step, or proprietary project database.
+
+## Try it
+
+On Linux or macOS, install Python 3.10+, `uv` (Python cells), and `pandoc` (Markdown and LaTeX). From the repository root:
+
+```sh
+python3 -m slidethreads serve examples/field-notes
+```
+
+Open the loopback address printed in the terminal. Select the Python object on slide 1, click **Run Python**, then run the object on slide 2. Hover a bar to see its observation. **Present** hides the editing panels; use the arrow keys to navigate and Escape to return.
+
+```sh
+python3 -m slidethreads init my-talk
+python3 -m slidethreads check my-talk
+python3 -m slidethreads serve my-talk
+```
+
+## Authoring with an agent
+
+1. Save pending browser edits. Ask your filesystem-capable agent to edit `deck.json`, place media in `assets/`, and write cells in `code/`. For example: “Add a summary slide to field-notes that computes the mean from `samples`.”
+2. Keep `version: 1`, a string `title`, and an ordered `slides` array. Every slide has a unique `id`, `title`, and ordered `elements`. Every element has a unique `id`, `type`, and numeric `x`, `y`, `w`, `h` in a 960 × 540 canvas. Later elements paint on top. See the example deck for working layouts.
+3. Use `content` for text, Markdown, or delimiter-free LaTeX math. Use `src` for images, videos, and Python. Shapes are `rectangle`, `ellipse`, and `arrow`; `color` sets shape fill or text color, and `size` sets text size. Media must be in a browser-supported format.
+4. Run `python3 -m slidethreads check my-talk` to validate the layout, review the file diff, then click **Reload files**. Saves compare the loaded layout revision with the file on disk. A stale save is rejected, not merged. The UI offers explicit saves, not autosave.
+
+## Execution and trust
+
+On first run the server calls `uv sync` in the deck, then starts its `.venv` Python interpreter. Add dependencies with `uv add` from the deck directory. Cells run on demand in invocation order, in one persistent namespace; their current directory is the deck folder. Standard output, exceptions, and the final expression are displayed. Return a Plotly figure or an object implementing `_repr_html_()` for interactive HTML. Output is session-only. Restart the server to reset Python or pick up changed dependencies.
+
+**Open only trusted decks.** Python and dependency installation run with your OS permissions, not in a sandbox. HTML output runs in a sandboxed iframe; this does not isolate Python. Serve locally, not through a public proxy. This prototype does not include hosted model chat, PowerPoint import/export, or multi-user merging. External agents participate through the folder format.
