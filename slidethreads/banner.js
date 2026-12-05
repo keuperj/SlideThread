@@ -2,6 +2,7 @@
 for(const [id,label,path] of [
   ['reload','Reload files','M20 5v6h-6 M20 11a8 8 0 1 0-1 6'],
   ['save','Save','M3 3h15l3 3v15H3z M7 3v6h9V3 M7 21v-8h10v8'],
+  ['exportSlides','Export slides','M12 2v13 M7 10l5 5 5-5 M3 16v5h18v-5'],
   ['rerunInit','Rerun code/init.py','M20 5v6h-6 M20 11a8 8 0 1 0-1 6 M10 8l5 4-5 4z'],
   ['githubSync','Sync to GitHub','M7 16a5 5 0 0 1-1-10 6 6 0 0 1 11-1 5.5 5.5 0 0 1 1 11 M12 21V10 M8 14l4-4 4 4'],
   ['present','Present','M3 4h18v13H3z M12 17v4 M7 21h10 M10 7l5 3-5 3z']]){

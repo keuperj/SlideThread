@@ -16,7 +16,7 @@ def check(page, url):
         route.fulfill(json={'changed':True,'repo':sent[-1]['repo'],'branch':'main'})
     page.route('**/api/github/status',lambda r:r.fulfill(json=info));page.route('**/api/github/sync',publish)
     page.goto(url);expect(page.locator('#status')).to_have_text('Loaded from disk')
-    assert page.locator('header button').evaluate_all("bs=>bs.length===5 && bs.every(b=>b.title && b.getAttribute('aria-label') && b.querySelector('svg') && !b.textContent.trim())")
+    assert page.locator('header button').evaluate_all("bs=>bs.length===6 && bs.every(b=>b.title && b.getAttribute('aria-label') && b.querySelector('svg') && !b.textContent.trim())")
     for mode,name in [('existing','tester/existing'),('create','tester/new')]:
         page.click('#githubSync');expect(page.locator('#githubRepos option')).to_have_count(1)
         page.select_option('#githubMode',mode);page.fill('#githubRepo',name);page.click('#githubPublish')

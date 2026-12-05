@@ -63,6 +63,13 @@ External agents: start with [AGENTS.md](AGENTS.md) for collaboration and handoff
 3. Use `content` for text, Markdown, or delimiter-free LaTeX math. Use `src` for images, videos, and Python. Shapes are `rectangle`, `ellipse`, and `arrow`; `color` sets shape fill or text color, and `size` sets text size. Media must be in a browser-supported format.
 4. Run `python3 -m slidethreads check my-talk` to validate the layout, review the file diff, then click **Reload files**. Saves compare the loaded layout revision with the file on disk. A stale save is rejected, not merged. The UI offers explicit saves, not autosave.
 
+## Export a presentation
+
+In the edit banner choose **Export slides** (download icon). Exports use the current layout, including unsaved edits; they neither save the deck nor execute Python. Run cells whose results you want to share before exporting. Review live-cell source and captured output before distributing either format.
+
+- **Static PDF…** opens a print view. Choose **Save as PDF**, use the slide’s page size, and disable browser headers/footers if enabled. Each slide becomes one page in deck order. Videos use a still frame; HTML figures print their rendered appearance.
+- **Standalone website** downloads one `.html` file. Open it locally or upload it to a static host. Arrow keys, Space, and Previous/Next navigate; deck images, background images, and videos are embedded. Self-contained HTML figures remain interactive in sandboxed frames. Python results are snapshots: live-cell source is read-only, and neither a Python runtime nor `code/init.py` is shipped. External services or libraries required by custom figure HTML are not bundled; use self-contained figures for offline viewing.
+
 ## Execution and trust
 
 Every deck has a hidden startup script, `code/init.py`; older decks get a starter file when served. Put shared imports, functions, and data preparation there, not in slide objects. On opening or reloading the editor, starting a presentation, or returning to edit mode, SlideThreads runs the saved script in the same Python namespace as all slide cells. A splash screen with an indeterminate progress bar waits for completion. Navigation between slides never reruns it. Use the edit banner’s **Rerun code/init.py** icon after editing the file on disk. A failure shows a traceback and lets you retry or return to editing without Python.
@@ -71,7 +78,7 @@ Initialization reruns in place, not in a fresh namespace: make setup repeatable,
 
 ### Publish a saved deck to GitHub
 
-The edit banner has icon buttons for **Reload files**, **Save**, **Rerun code/init.py**, **Sync to GitHub** (cloud/upload), and **Present**. Hover or use a screen reader for labels. GitHub publishing is optional. On the machine running SlideThreads, install Git and GitHub CLI and sign in outside the editor:
+The edit banner has icon buttons for **Reload files**, **Save**, **Export slides**, **Rerun code/init.py**, **Sync to GitHub** (cloud/upload), and **Present**. Hover or use a screen reader for labels. GitHub publishing is optional. On the machine running SlideThreads, install Git and GitHub CLI and sign in outside the editor:
 
 ```sh
 gh auth login --hostname github.com --web

@@ -1,3 +1,4 @@
+#slidesExport{max-width:min(460px,90vw);border:1px solid #bec9c0;border-radius:8px;color:#243b31}#slidesExport::backdrop{background:#172a2566}
 #initSplash{border:0;border-radius:12px;padding:24px;width:min(460px,90vw);background:#172a25;color:#eff8ed}#initSplash::backdrop{background:#172a25ef}#initSplash progress{width:100%;accent-color:#b3e693}#initError{white-space:pre-wrap;overflow:auto;max-height:30vh}#initSplash h2{margin:8px 0}
 #githubDialog{max-width:min(440px,90vw);border:1px solid #bec9c0;border-radius:8px;color:#243b31}#githubDialog::backdrop{background:#172a2566}#githubDialog pre{max-height:160px;overflow:auto}#githubDialog .row{margin-top:12px}header button svg{width:20px;height:20px;display:block}
 #canvasPalette{position:fixed;inset:auto;margin:0;padding:6px;border:1px solid #bec9c0;border-radius:8px;background:#f8faf6;box-shadow:0 4px 16px #172a2533}#canvasPalette:popover-open{display:grid;grid-template-columns:repeat(5,32px);gap:4px}
