@@ -26,7 +26,7 @@ async function api(name, body) {
   const value = await res.json(); if (!res.ok) throw Error(value.error); return value;
 }
 function option(value, text) { return new Option(text,value); }
-function jump(i) { templateEditing=false;index = Math.max(0,Math.min(deck.slides.length-1,i)); selected=null; draw(); }
+function jump(i) { if(presenting())finishInk();templateEditing=false;index = Math.max(0,Math.min(deck.slides.length-1,i)); selected=null; draw(); }
 function fit() {
   const stage=$('stage'), pad=document.body.classList.contains('present') ? 0 : 44;
   const {width,height}=resolution(), scale=Math.max(.01,Math.min((stage.clientWidth-pad)/width,(stage.clientHeight-pad*2)/height));
@@ -235,7 +235,7 @@ function draw(){
   }
   $('objects').replaceChildren(option('','Choose an object'),...elements().map((e,i)=>option(e.id,`${i+1}. ${templateFields.get(e.type)??e.type}`)));
   $('objects').value=selected||'';properties(elements().find(e=>e.id===selected));
-  $('position').textContent=templateEditing?'Shared slide template':`Slide ${index+1} of ${deck.slides.length}`;paint();fit();
+  $('position').textContent=templateEditing?'Shared slide template':`Slide ${index+1} of ${deck.slides.length}`;paint();fit();if(presenting())renderInk();
 }
 let initializing=false, needsTrust=false, initialized=false;
 async function initializeMode(reason,done){
@@ -297,9 +297,9 @@ function addObject(type,src,point){
 }
 function present(on){
   if(on){
-    initializeMode('Starting presentation',()=>{liveOutputs=new Map();if(templateEditing){templateEditing=false;selected=null;}document.body.classList.add('present');draw();});
+    initializeMode('Starting presentation',()=>{liveOutputs=new Map();if(templateEditing){templateEditing=false;selected=null;}document.body.classList.add('present');draw();enterInk();});
   }else{
-    document.body.classList.remove('present');draw();initializeMode('Returning to editor',()=>say(dirty?'Unsaved edits':'Ready'));
+    leaveInk();document.body.classList.remove('present');draw();initializeMode('Returning to editor',()=>say(dirty?'Unsaved edits':'Ready'));
   }
 }
 $('present').onclick=()=>present(true);$('exit').onclick=()=>present(false);$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);

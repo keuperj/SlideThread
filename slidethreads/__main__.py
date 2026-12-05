@@ -9,7 +9,7 @@ from urllib.parse import urlsplit, unquote
 
 from .deck import atomic, encode, ensure_init, initialize, local_file, require, revision, snapshot, validate
 from .template_io import LIMIT, SUFFIXES, export_template, import_template
-from . import github_sync
+from . import annotations, github_sync
 
 HERE = Path(__file__).resolve().parent
 
@@ -75,6 +75,8 @@ def serve(root, port):
                     return self.send({'error':'Local JSON requests only'}, status=403)
                 path = unquote(urlsplit(self.path).path)
                 if not post:
+                    if path == '/api/annotations':
+                        return self.send(annotations.read(root))
                     if path == '/api/deck':
                         return self.send({**snapshot(root), 'confirmInit': (root/github_sync.STATE).exists() and not workspace.ready})
                     if path == '/api/github/status':
@@ -92,7 +94,7 @@ def serve(root, port):
                         file = local_file(root, path[1:], 'assets')
                     elif path in ('/fonts/LiberationSans-Regular.ttf','/fonts/LiberationSerif-Regular.ttf','/fonts/LiberationMono-Regular.ttf','/fonts/LICENSE.txt'):
                         file = HERE / path[1:]
-                    elif path in ('/', '/editor.js', '/templates.js', '/storyboard.js', '/graphics.js', '/inspector.js', '/banner.js', '/export.js', '/style.css'):
+                    elif path in ('/', '/editor.js', '/templates.js', '/storyboard.js', '/graphics.js', '/inspector.js', '/banner.js', '/export.js', '/annotations.js', '/style.css'):
                         file = HERE / ('index.html' if path == '/' else path[1:])
                     else:
                         return self.send({}, status=404)
@@ -100,6 +102,10 @@ def serve(root, port):
                 length = int(self.headers['Content-Length'])
                 require(0 < length <= (LIMIT if path == '/api/template/import' else 4_000_000), 'Request size exceeds limit')
                 data = json.loads(self.rfile.read(length))
+                if path == '/api/annotations':
+                    with writes:
+                        annotations.update(root,data)
+                    return self.send({'saved':True})
                 if path == '/api/initialize':
                     return self.send(workspace.execute(local_file(root, 'code/init.py', 'code'), setup=True))
                 if path == '/api/github/sync':

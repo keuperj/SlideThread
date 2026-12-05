@@ -315,6 +315,19 @@
           "heads": "start"
         },
         {
+          "id": "23875f7b-9a70-47f9-9738-e991b3cc96be",
+          "type": "rectangle",
+          "x": 437,
+          "y": 303,
+          "w": 393,
+          "h": 163,
+          "color": "#7865a4",
+          "borderStyle": "solid",
+          "borderWidth": 4,
+          "opacity": 0.74,
+          "shadow": true
+        },
+        {
           "id": "0925c63a-4453-49ad-9ac7-c276b4c1fc62",
           "type": "rightBrace",
           "x": 746,
@@ -330,6 +343,16 @@
           "w": 80,
           "h": 80,
           "symbol": "🚀"
+        },
+        {
+          "id": "a443956f-4d8b-4523-998b-0f3ec314dfea",
+          "type": "text",
+          "x": 80,
+          "y": 80,
+          "w": 400,
+          "h": 120,
+          "content": "Your text",
+          "fontFamily": "Liberation Sans"
         }
       ]
     }

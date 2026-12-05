@@ -79,6 +79,12 @@ To style an object, select it on the canvas or in **Selected object**, then open
 
 ## Export a presentation
 
+### Presenter tools (local presentation mode)
+
+Use the bottom-right **Pointer / Laser / Pen** controls during a presentation. **Pointer** lets you interact with videos and live cells. **Laser** shows a red dot over the slide without leaving marks. **Pen** draws with a mouse, stylus, or touch; choose its color and line width beside the tool. Return to Pointer to interact with content again.
+
+Completed strokes are saved automatically in `annotations.json` alongside `deck.json`, keyed by slide ID. Ink follows the slide when reordered and reappears the next time you present. It is not shown in the editor or included in PDF, standalone websites, or GitHub sync. **Clear all ink** immediately removes annotations from every slide and deletes the sidecar, without changing the slide layout. If a save fails, use **Retry ink** before closing.
+
 In the edit banner choose **Export slides** (download icon). Exports use the current layout, including unsaved edits; they neither save the deck nor execute Python. Run cells whose results you want to share before exporting. Review live-cell source and captured output before distributing either format.
 
 - **Static PDF…** opens a print view. Choose **Save as PDF**, use the slide’s page size, and disable browser headers/footers if enabled. Each slide becomes one page in deck order. Videos use a still frame; HTML figures print their rendered appearance.
