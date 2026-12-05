@@ -15,27 +15,46 @@ function inspectorIcon(kind,label,b=node('button')){
   icon.append(svgNode('path',{d:inspectorPaths[kind],fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round'}));
   labelButton(b,label);b.classList.add('inspector-icon');b.replaceChildren(icon);return b;
 }
+function allowedKind(kind){return templateEditing?!['python','pythonFile','video'].includes(kind):!templateFields.has(kind);}
 function updatePalette(){
   for(const b of $('paletteGrid').children){const type=b.dataset.kind;
-    b.hidden=templateEditing?['python','pythonFile','video'].includes(type):templateFields.has(type);
+    b.hidden=!allowedKind(type);
     b.disabled=b.hidden||!deck;
   }
 }
-function initInspector(){
+function paletteButton(kind,choose){
   const names={python:'New Python cell',pythonFile:'Add Python from file',markdown:'Add Markdown',latex:'Add LaTeX'};
-  for(const kind of [...kinds,'pythonFile',...templateFields.keys()]){
-    const b=inspectorIcon(kind,names[kind]??`Add ${(templateFields.get(kind)??kind).toLowerCase()}`);
-    b.dataset.kind=kind;b.onclick=kind==='pythonFile'?openCodePicker:()=>addObject(kind);$('paletteGrid').append(b);
-  }
+  const b=inspectorIcon(kind,names[kind]??`Add ${(templateFields.get(kind)??kind).toLowerCase()}`);
+  b.dataset.kind=kind;b.onclick=()=>choose(kind);return b;
+}
+function chooseObject(kind,point){
+  if(kind==='pythonFile')openCodePicker(point);else addObject(kind,undefined,point);
+}
+function initInspector(){
+  const all=[...kinds,'pythonFile',...templateFields.keys()];
+  for(const kind of all)$('paletteGrid').append(paletteButton(kind,chooseObject));
+  const canvas=$('canvas'),popup=$('canvasPalette');
+  canvas.addEventListener('mousedown',ev=>{if(ev.button===1&&deck&&!presenting())ev.preventDefault();});
+  canvas.addEventListener('auxclick',ev=>{
+    if(ev.button!==1||!deck||presenting())return;
+    ev.preventDefault();
+    const rect=$('layout').getBoundingClientRect(),scale=layoutWidth/rect.width;
+    const point={x:Math.round((ev.clientX-rect.left)*scale),y:Math.round((ev.clientY-rect.top)*scale)};
+    popup.replaceChildren(...all.filter(allowedKind).map(kind=>paletteButton(kind,()=>{popup.hidePopover();chooseObject(kind,point);})));
+    popup.showPopover();
+    popup.style.left=Math.max(0,Math.min(ev.clientX,innerWidth-popup.offsetWidth))+'px';
+    popup.style.top=Math.max(0,Math.min(ev.clientY,innerHeight-popup.offsetHeight))+'px';
+    popup.firstElementChild.focus({preventScroll:true});
+  });
   updatePalette();
   for(const [id,icon,label] of [['applySize','confirm','Apply size'],['importTemplate','import','Import template'],['exportTemplate','export','Export template'],['linkCode','confirm','Add selected Python file'],['cancelCode','cancel','Cancel']])inspectorIcon(icon,label,$(id));
   $('cancelCode').onclick=()=>$('codePicker').close();
-  $('linkCode').onclick=()=>{const src=$('codeFiles').value;if(!src)return;$('codePicker').close();addObject('python',src);};
 }
 let codeRequest=0;
-async function openCodePicker(){
+async function openCodePicker(point){
   const picker=$('codePicker'),files=$('codeFiles'),message=$('codeMessage'),link=$('linkCode'),request=++codeRequest;
   files.replaceChildren();files.disabled=link.disabled=true;message.textContent='Loading Python files…';picker.showModal();
+  link.onclick=()=>{const src=files.value;if(!src)return;picker.close();addObject('python',src,point);};
   try{
     const paths=await api('code-files');if(!picker.open||request!==codeRequest)return;
     files.replaceChildren(...paths.map(src=>option(src,src)));files.disabled=link.disabled=!paths.length;

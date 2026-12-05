@@ -35,6 +35,12 @@ function frame(html, scripts=false) {
   const f=node('iframe'); f.setAttribute('sandbox',scripts?'allow-scripts':''); f.title=scripts?'Interactive Python output':'Rendered content';
   f.srcdoc=html; return f;
 }
+function removeSelectedObject(){
+  if(!deck||presenting()||!selected)return;
+  const list=elements(),at=list.findIndex(e=>e.id===selected);
+  if(at<0)return;
+  list.splice(at,1);selected=null;changed();draw();
+}
 function selectObject(e) {
   if(selected===e.id)return;
   selected=e.id; $('objects').value=e.id; properties(e);
@@ -141,7 +147,7 @@ function paint() {
     if(locked){b.classList.add('template-object');b.inert=true;}
     if(!presenting() && !locked){
       b.tabIndex=0;b.title=templateFields.has(e.type)?'Automatic field · select to style':e.type==='python'?'Edit Python directly':'Double-click to edit';
-      b.onpointerdown=b.onfocusin=()=>selectObject(e);
+      b.onpointerdown=ev=>{if(ev.button===0)selectObject(e);};b.onfocusin=()=>selectObject(e);
       const edit=()=>{if(templateFields.has(e.type))return;if(e.type==='python')b.querySelector('textarea')?.focus();else if(b.firstChild.classList.contains('object-view'))inlineEdit(b.firstChild,e);};
       b.ondblclick=ev=>{if(!ev.target.closest('button,input,textarea'))edit();};
       b.onkeydown=ev=>{if(ev.target===b&&ev.key==='Enter'&&!ev.shiftKey&&!ev.repeat){ev.preventDefault();edit();}};
@@ -172,9 +178,10 @@ function properties(e) {
     mode.onchange=()=>{e.presentation=mode.value;changed();};label.append(mode);box.append(label);
     const run=inspectorIcon('run','Run Python');run.onclick=()=>runCell(e);box.append(run);
   }
-  const del=inspectorIcon('remove','Remove object');del.onclick=()=>{elements().splice(elements().indexOf(e),1);selected=null;changed();draw();};box.append(del);
+  const del=inspectorIcon('remove','Remove object');del.onclick=removeSelectedObject;box.append(del);
 }
 function draw(){
+  $('canvasPalette').hidePopover();
   $('title').value=deck.title;$('slideTitle').value=slide().title;drawStoryboard();
   $('templateSettings').hidden=!templateEditing;$('slideSettings').hidden=templateEditing;
   $('editTemplate').setAttribute('aria-pressed',templateEditing);
@@ -209,7 +216,7 @@ for(const [id,key] of [['bgColor','backgroundColor'],['bgImage','backgroundImage
 $('title').oninput=e=>{deck.title=e.target.value;changed();};$('slideTitle').oninput=e=>{slide().title=e.target.value;changed();};
 initStoryboard();initInspector();
 $('removeSlide').onclick=()=>{if(deck.slides.length>1&&confirm('Remove this slide?')){deck.slides.splice(index,1);changed();jump(index);}};
-function addObject(type,src){
+function addObject(type,src,point){
   const e={id:uid(),type,x:80,y:80,w:400,h:120};
   if(templateFields.has(type)){
     const {width,height}=resolution();
@@ -217,12 +224,20 @@ function addObject(type,src){
   }
   if(['text','markdown','latex'].includes(type))e.content={text:'Your text',markdown:'**Markdown**',latex:'a^2+b^2=c^2'}[type];
   if(['image','video','python'].includes(type))e.src=src??{image:'assets/image.png',video:'assets/video.mp4',python:`code/cell-${e.id}.py`}[type];
+  if(point){e.x=point.x;e.y=point.y;}
   if(templateEditing)(deck.template??={}).elements??=[];elements().push(e);selected=e.id;changed();draw();
 }
 function present(on){if(on){liveOutputs=new Map();if(templateEditing){templateEditing=false;selected=null;}}document.body.classList.toggle('present',on);draw();}
 $('present').onclick=()=>present(true);$('exit').onclick=()=>present(false);$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
 onkeydown=e=>{
-  if(!presenting())return;
+  if(!presenting()){
+    if(e.key==='Delete' && selected && !e.defaultPrevented && !e.repeat && !e.isComposing &&
+       !e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey && !e.target.isContentEditable &&
+       !e.target.closest?.('input,textarea,dialog,select:not(#objects)') && !$('canvasPalette').matches(':popover-open')){
+      e.preventDefault();removeSelectedObject();
+    }
+    return;
+  }
   if(e.key==='Escape')return present(false);
   if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
   if(e.target.isContentEditable||e.target.closest?.('textarea,input,select,video,audio'))return;
