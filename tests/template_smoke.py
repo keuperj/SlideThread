@@ -40,7 +40,7 @@ def check(page, tmp):
         page.select_option('#resolution', '768x1024')
         for label in ('Slide counter', 'Current date'):
             page.get_by_role('button',name='Add '+label.lower(),exact=True).click()
-        expect(page.locator('#layout').get_by_text('1 / 5', exact=True)).to_be_visible()
+        expect(page.locator('#layout').get_by_text(f"1 / {len(doc['slides'])}", exact=True)).to_be_visible()
         with page.expect_download() as downloading:
             page.click('#exportTemplate')
         downloading.value.save_as(package)

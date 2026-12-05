@@ -65,6 +65,10 @@ External agents: start with [AGENTS.md](AGENTS.md) for collaboration and handoff
 
 ## Style an object
 
+Use **Stacking order** in the inspector to send an object to the back, bring it to the front, or move it one layer at a time. Use **Selected object** to reach objects hidden behind others. Ordering applies within the current slide or shared template; template objects always sit behind slide objects.
+
+Select a line and drag either round endpoint to aim it without moving the other end. Choosing a **Direction** preset resets the custom endpoints. Add a **left brace** or **right brace** to group content visually; resize it and set **Rotation (degrees)** in the inspector. **Add emoji** opens an offline icon picker, and **Change emoji** swaps the symbol without changing its size or layer. Emoji appearance depends on the viewer’s system fonts.
+
 To style an object, select it on the canvas or in **Selected object**, then open its **Appearance** controls in the inspector. Use **Add line** for a horizontal, vertical, or diagonal stroke with optional arrowheads on either end. Lines and shape borders support solid, dashed, and dotted strokes. A border width of zero removes the outline. Color swatches change fill, stroke, text, or media/cell backdrop as labeled. All objects support transparency and an optional drop shadow with adjustable color, offset, and blur. A fully transparent object remains selectable through the object list.
 
 ## Export a presentation

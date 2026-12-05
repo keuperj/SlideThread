@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 
-KINDS = 'text rectangle ellipse arrow line image video markdown latex python'.split()
+KINDS = 'text rectangle ellipse arrow line leftBrace rightBrace emoji image video markdown latex python'.split()
 INIT_SOURCE = '# Shared deck setup: put imports and helper functions here.\n'
 
 
@@ -63,6 +63,13 @@ def validate(deck, root):
                 n = e.get(key)
                 require(type(n) in (int, float) and math.isfinite(n) and (key in ('x','y') or n > 0), 'Invalid geometry')
             kind = e['type']
+            if kind == 'line' and 'endpoints' in e:
+                points = e['endpoints']
+                require(isinstance(points,list) and len(points)==2 and all(isinstance(p,list) and len(p)==2 and all(type(v) in (float,int) and 0<=v<=1 for v in p) for p in points), 'Expected two normalized line endpoints')
+            if kind in ('leftBrace','rightBrace') and 'rotation' in e:
+                require(type(e['rotation']) in (float,int) and math.isfinite(e['rotation']), 'Invalid brace rotation')
+            if kind == 'emoji':
+                require(isinstance(e.get('symbol'),str) and 0<len(e['symbol'])<=32, 'Expected a short emoji symbol')
             for key, lo, hi in [('opacity',0,1),('strokeWidth',1,64),('borderWidth',0,64),('shadowX',-128,128),('shadowY',-128,128),('shadowBlur',0,64)]:
                 if key in e:
                     require(type(e[key]) in (int,float) and lo <= e[key] <= hi, f'Invalid {key}: expected {lo}–{hi}')

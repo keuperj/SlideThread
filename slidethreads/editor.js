@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id), node = tag => document.createElement(tag);
-const kinds = 'text rectangle ellipse arrow line image video markdown latex python'.split(' ');
+const kinds = 'text rectangle ellipse arrow line leftBrace rightBrace emoji image video markdown latex python'.split(' ');
 const templateFields = new Map([['slideCounter','Slide counter'],['currentDate','Current date']]);
 const dateFormatter = new Intl.DateTimeFormat(undefined,{dateStyle:'medium'});
 const outputs = new Map(), renders = new Map();
@@ -57,11 +57,31 @@ function handle(b,e,resize) {
       const value=(start,delta)=>Math.max(resize?1:-Infinity,Math.round(start+delta/scale));
       e[a]=value(startA,p.clientX-ev.clientX); e[z]=value(startZ,p.clientY-ev.clientY);
       b.style[resize?'width':'left']=e[a]+'px'; b.style[resize?'height':'top']=e[z]+'px';
-      if(resize&&isGraphic(e))b.querySelector('.object-view').replaceChildren(graphic(e));
+      if(resize&&isGraphic(e)){b.querySelector('.object-view').replaceChildren(graphic(e));if(e.type==='line')positionEndpoints(b,e);}
       properties(e);changed();
     };
     h.onlostpointercapture=()=>{h.onpointermove=null;};
   };
+}
+function positionEndpoints(box,e){
+  linePoints(e).forEach(([x,y],i)=>Object.assign(box.querySelectorAll('.endpoint')[i].style,{left:x+'px',top:y+'px'}));
+}
+function endpointHandles(box,e){
+  for(const i of [0,1]){
+    const h=node('button');h.className='handle endpoint';labelButton(h,i?'Move line end':'Move line start');box.append(h);
+    h.onpointerdown=ev=>{
+      if(ev.button!==0)return;ev.preventDefault();h.setPointerCapture(ev.pointerId);
+      const points=linePoints(e).map(([x,y])=>[x+e.x,y+e.y]),origin=points[i],scale=$('layout').getBoundingClientRect().width/layoutWidth;
+      h.onpointermove=p=>{
+        points[i]=[origin[0]+(p.clientX-ev.clientX)/scale,origin[1]+(p.clientY-ev.clientY)/scale];
+        const [a,b]=points,pad=(e.strokeWidth??3)*2+1;
+        e.x=Math.min(a[0],b[0])-pad;e.y=Math.min(a[1],b[1])-pad;e.w=Math.abs(a[0]-b[0])+2*pad;e.h=Math.abs(a[1]-b[1])+2*pad;
+        e.endpoints=points.map(([x,y])=>[(x-e.x)/e.w,(y-e.y)/e.h]);delete e.direction;
+        Object.assign(box.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px'});
+        box.querySelector('.object-view').replaceChildren(graphic(e));positionEndpoints(box,e);properties(e);changed();
+      };h.onlostpointercapture=()=>{h.onpointermove=null;};
+    };
+  }positionEndpoints(box,e);
 }
 function sourceFor(src) {
   if(!sources.has(src)) {
@@ -143,15 +163,17 @@ function paint() {
     const b=node('div'),view=node('div');view.className='object-view';b.dataset.id=e.id;
     b.className='obj'+(selected===e.id&&!presenting()?' selected':'');
     Object.assign(b.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px',fontSize:(e.size||30)+'px',color:e.color||''});
+    if(isBrace(e))b.style.transform=`rotate(${e.rotation||0}deg)`;
     layer.append(b);b.append(view);objectView(view,e);
     if(locked){b.classList.add('template-object');b.inert=true;}
     if(!presenting() && !locked){
       b.tabIndex=0;b.title=templateFields.has(e.type)?'Automatic field · select to style':e.type==='python'?'Edit Python directly':'Double-click to edit';
       b.onpointerdown=ev=>{if(ev.button===0)selectObject(e);};b.onfocusin=()=>selectObject(e);
-      const edit=()=>{if(templateFields.has(e.type))return;if(e.type==='python')b.querySelector('textarea')?.focus();else if(b.firstChild.classList.contains('object-view'))inlineEdit(b.firstChild,e);};
+      const edit=()=>{if(templateFields.has(e.type))return;if(e.type==='emoji'){openEmojiPicker(symbol=>{e.symbol=symbol;changed();draw();});return;}if(e.type==='python')b.querySelector('textarea')?.focus();else if(b.firstChild.classList.contains('object-view'))inlineEdit(b.firstChild,e);};
       b.ondblclick=ev=>{if(!ev.target.closest('button,input,textarea'))edit();};
       b.onkeydown=ev=>{if(ev.target===b&&ev.key==='Enter'&&!ev.shiftKey&&!ev.repeat){ev.preventDefault();edit();}};
       handle(b,e,false);handle(b,e,true);
+      if(e.type==='line'){b.classList.add('line-object');endpointHandles(b,e);}
     }
   }
   if(!templateEditing)for(const e of t.elements??[])paintObject(e,true);
@@ -172,6 +194,7 @@ function properties(e) {
   if('content' in e) field('content'); if('src' in e) field('src');
   if(e.type==='text'||templateFields.has(e.type))field('size');
   appearanceControls(box,e);
+  layerControls(box,e);
   if(e.type==='python') {
     const label=node('label'),mode=node('select');label.textContent='During presentation';
     mode.append(option('output','Output only'),option('live','Show code + Play'));mode.value=e.presentation??'output';
@@ -242,6 +265,8 @@ $('removeSlide').onclick=()=>{if(deck.slides.length>1&&confirm('Remove this slid
 function addObject(type,src,point){
   const e={id:uid(),type,x:80,y:80,w:400,h:120};
   if(type==='line')Object.assign(e,{w:240,h:32});
+  if(isBrace(e))Object.assign(e,{w:48,h:144});
+  if(type==='emoji')Object.assign(e,{w:80,h:80,symbol:src??'⭐'});
   if(templateFields.has(type)){
     const {width,height}=resolution();
     Object.assign(e,{x:type==='slideCounter'?800:60,y:Math.max(0,Math.floor(layoutWidth*height/width)-40),w:type==='slideCounter'?120:300,h:32,size:18});

@@ -1,5 +1,15 @@
 'use strict';
-const isGraphic=e=>['rectangle','ellipse','arrow','line'].includes(e.type);
+const isBrace=e=>e.type==='leftBrace'||e.type==='rightBrace';
+const isGraphic=e=>['rectangle','ellipse','arrow','line','emoji'].includes(e.type)||isBrace(e);
+function linePoints(e){
+  const {w,h}=e;
+  if(e.endpoints)return e.endpoints.map(([x,y])=>[x*w,y*h]);
+  const pen=Math.min(e.strokeWidth??3,w,h),pad=Math.min(pen*(e.heads&&e.heads!=='none'?2:.5),w/2,h/2);
+  if(e.direction==='vertical')return [[w/2,pad],[w/2,h-pad]];
+  if(e.direction==='down')return [[pad,pad],[w-pad,h-pad]];
+  if(e.direction==='up')return [[pad,h-pad],[w-pad,pad]];
+  return [[pad,h/2],[w-pad,h/2]];
+}
 const hasBackdrop=e=>['image','video','python'].includes(e.type);
 function appearance(el,e){
   el.style.opacity=e.opacity??1;
@@ -15,17 +25,21 @@ function graphic(e){
   const {w,h}=e,line=e.type==='line',width=line?(e.strokeWidth??3):(e.borderWidth??0),style=line?e.lineStyle:e.borderStyle;
   const svg=svgNode('svg',{viewBox:`0 0 ${w} ${h}`,width:'100%',height:'100%',preserveAspectRatio:'none','aria-hidden':'true'});svg.style.display='block';
   const fill=e.color||'#65a484',stroke=line?fill:e.borderColor||'#192f27';
+  if(isBrace(e)){
+    svg.setAttribute('viewBox','0 0 32 100');
+    svg.append(svgNode('path',{d:'M31 1 Q15 1 15 15 L15 35 Q15 47 1 50 Q15 53 15 65 L15 85 Q15 99 31 99 L31 96 Q22 94 22 84 L22 66 Q22 53 11 50 Q22 47 22 34 L22 16 Q22 6 31 4 Z',fill,transform:e.type==='rightBrace'?'translate(32 0) scale(-1 1)':''}));return svg;
+  }
+  if(e.type==='emoji'){
+    svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+    const text=svgNode('text',{x:50,y:80,'text-anchor':'middle','font-size':78,'font-family':'Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif',fill:e.color||'#192f27'});text.textContent=e.symbol;svg.append(text);return svg;
+  }
   const pen=Math.min(width,w,h),inset=pen/2;
   const ink={stroke:pen?stroke:'none','stroke-width':pen,'stroke-linejoin':'round'};
   if(style==='dashed')ink['stroke-dasharray']=`${4*pen} ${2*pen}`;
   if(style==='dotted'){ink['stroke-dasharray']=`0 ${2*pen}`;ink['stroke-linecap']='round';}
   if(line){
     const start=['start','both'].includes(e.heads),end=['end','both'].includes(e.heads);
-    const pad=Math.min(Math.max(inset,start||end?pen*2:0),w/2,h/2),right=w-pad,bottom=h-pad;
-    let a=[pad,h/2],b=[right,h/2];
-    if(e.direction==='vertical'){a=[w/2,pad];b=[w/2,bottom];}
-    if(e.direction==='down'){a=[pad,pad];b=[right,bottom];}
-    if(e.direction==='up'){a=[pad,bottom];b=[right,pad];}
+    const [a,b]=linePoints(e);
     svg.append(svgNode('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],...ink}));
     function head([x,y],[u,v]){const angle=Math.atan2(y-v,x-u)*180/Math.PI,len=Math.min(pen*4,Math.hypot(x-u,y-v)/2);svg.append(svgNode('polygon',{points:`0,0 ${-len},${len/2} ${-len},${-len/2}`,transform:`translate(${x} ${y}) rotate(${angle})`,fill:stroke}));}
     if(start)head(a,b);if(end)head(b,a);

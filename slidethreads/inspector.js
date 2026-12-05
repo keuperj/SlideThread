@@ -1,6 +1,8 @@
 'use strict';
 const inspectorPaths={
   line:'M3 19L21 5',
+  leftBrace:'M16 2q-6 0-5 5t-5 5q6 0 5 5t5 5',rightBrace:'M8 2q6 0 5 5t5 5q-6 0-5 5t-5 5',emoji:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 14q5 7 10 0 M8 8h1 M15 8h1',
+  front:'M4 3h16 M12 21V7 M6 13l6-6 6 6',back:'M4 21h16 M12 3v14 M6 11l6 6 6-6',up:'M12 20V4 M6 10l6-6 6 6',down:'M12 4v16 M6 14l6 6 6-6',
   text:'M4 6V3h16v3 M12 3v18 M8 21h8', rectangle:'M3 5h18v14H3z',
   ellipse:'M22 12a10 7 0 1 1-20 0 10 7 0 1 1 20 0z', arrow:'M2 9h11V4l9 8-9 8v-5H2z',
   image:'M3 3h18v18H3z M3 17l6-6 4 4 3-3 5 5 M15 7h1', video:'M2 6h13v12H2z M15 10l7-4v12l-7-4',
@@ -17,6 +19,17 @@ function inspectorIcon(kind,label,b=node('button')){
   labelButton(b,label);b.classList.add('inspector-icon');b.replaceChildren(icon);return b;
 }
 function allowedKind(kind){return templateEditing?!['python','pythonFile','video'].includes(kind):!templateFields.has(kind);}
+function layerControls(box,e){
+  const list=elements(),i=list.indexOf(e),last=list.length-1,group=node('fieldset'),legend=node('legend');legend.textContent='Stacking order';group.append(legend);box.append(group);
+  for(const [icon,label,to] of [['back','Send to back',0],['down','Move one layer backward',i-1],['up','Move one layer forward',i+1],['front','Bring to front',last]]){
+    const b=inspectorIcon(icon,label);b.disabled=to===i||to<0||to>last;b.onclick=()=>{list.splice(i,1);list.splice(to,0,e);changed();draw();};group.append(b);
+  }
+}
+const emojiChoices=[['⭐','Star'],['💡','Idea'],['✅','Check'],['❌','Cross'],['⚠️','Warning'],['🎯','Target'],['🚀','Rocket'],['📈','Growth'],['🔍','Search'],['📌','Pin'],['❤️','Heart'],['🎉','Celebrate'],['👍','Thumbs up'],['😀','Smile'],['🌍','Globe'],['🔒','Lock'],['🛠️','Tools'],['💬','Chat'],['🔥','Fire'],['⏱️','Timer']];
+function openEmojiPicker(choose){
+  const dialog=$('emojiPicker'),grid=$('emojiChoices');grid.replaceChildren();
+  for(const [symbol,name] of emojiChoices){const b=node('button');b.textContent=symbol;labelButton(b,name);b.onclick=()=>{dialog.close();choose(symbol);};grid.append(b);}dialog.showModal();
+}
 function appearanceControls(box,e){
   const group=node('fieldset'),legend=node('legend');legend.textContent='Appearance';group.append(legend);box.append(group);
   function control(label,key,kind,fallback,min,max){
@@ -30,13 +43,16 @@ function appearanceControls(box,e){
       if(numeric&&(!input.validity.valid||!Number.isFinite(input.valueAsNumber)))return;
       if(readout)readout.value=input.value+'%';
       e[key]=alpha?(100-input.valueAsNumber)/100:numeric?input.valueAsNumber:kind==='checkbox'?input.checked:input.value;
+      if(key==='direction'){delete e.endpoints;input.querySelector('option[value="custom"]')?.remove();}
       changed();paint();if(key==='shadow')toggleShadow();
     };return input;
   }
   const line=e.type==='line',media=hasBackdrop(e),styles=['solid','dashed','dotted'];
   control(media?'Backdrop color':line?'Line color':isGraphic(e)?'Fill color':'Text color',media?'backdrop':'color','color',media?'#ffffff':isGraphic(e)?'#65a484':'#192f27');
   if(media){const reset=node('button');reset.textContent='Clear backdrop';reset.onclick=()=>{delete e.backdrop;changed();paint();properties(e);};group.append(reset);}
-  if(line){control('Direction','direction',['horizontal','vertical','up','down'],'horizontal');control('Line style','lineStyle',styles,'solid');control('Line width','strokeWidth','number',3,1,64);control('Arrowheads','heads',['none','start','end','both'],'none');}
+  if(line){const dir=control('Direction','direction',['horizontal','vertical','up','down'],'horizontal');if(e.endpoints){const custom=option('custom','Custom endpoints');custom.disabled=true;dir.append(custom);dir.value='custom';}control('Line style','lineStyle',styles,'solid');control('Line width','strokeWidth','number',3,1,64);control('Arrowheads','heads',['none','start','end','both'],'none');}
+  else if(isBrace(e))control('Rotation (degrees)','rotation','number',0,-360,360);
+  else if(e.type==='emoji'){const replace=inspectorIcon('emoji','Change emoji');replace.onclick=()=>openEmojiPicker(symbol=>{e.symbol=symbol;changed();draw();});group.append(replace);}
   else if(isGraphic(e)){control('Border width (0 = none)','borderWidth','number',0,0,64);control('Border style','borderStyle',styles,'solid');control('Border color','borderColor','color','#192f27');}
   control('Transparency','opacity','range',0,0,100);control('Drop shadow','shadow','checkbox',false);
   const shadowInputs=[control('Shadow color','shadowColor','color','#444444'),control('Horizontal offset','shadowX','number',3,-128,128),control('Vertical offset','shadowY','number',4,-128,128),control('Blur radius','shadowBlur','number',3,0,64)];
@@ -50,12 +66,12 @@ function updatePalette(){
   }
 }
 function paletteButton(kind,choose){
-  const names={python:'New Python cell',pythonFile:'Add Python from file',markdown:'Add Markdown',latex:'Add LaTeX'};
+  const names={python:'New Python cell',pythonFile:'Add Python from file',markdown:'Add Markdown',latex:'Add LaTeX',leftBrace:'Add left brace',rightBrace:'Add right brace',emoji:'Add emoji'};
   const b=inspectorIcon(kind,names[kind]??`Add ${(templateFields.get(kind)??kind).toLowerCase()}`);
   b.dataset.kind=kind;b.onclick=()=>choose(kind);return b;
 }
 function chooseObject(kind,point){
-  if(kind==='pythonFile')openCodePicker(point);else addObject(kind,undefined,point);
+  if(kind==='emoji')openEmojiPicker(symbol=>addObject(kind,symbol,point));else if(kind==='pythonFile')openCodePicker(point);else addObject(kind,undefined,point);
 }
 function initInspector(){
   const all=[...kinds,'pythonFile',...templateFields.keys()];

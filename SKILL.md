@@ -58,6 +58,8 @@ For a **new deck only**, the following can replace the starter `deck.json`. It h
 | `rectangle`, `ellipse`, `arrow` | Optional fill `color`, `borderWidth` (0–64, default 0), `borderColor`, `borderStyle` (`solid`, `dashed`, `dotted`). Add a separate text object for a label. |
 | `line` | Stroke `color`, `strokeWidth` (1–64, default 3), `lineStyle` (`solid`, `dashed`, `dotted`), `direction` (`horizontal`, `vertical`, `up`, `down`), and `heads` (`none`, `start`, `end`, `both`). Diagonals span the bounding box; their start is on the left. |
 | `image`, `video` | Deck-relative `src`, e.g. `assets/ridge.svg` or `assets/transect.webm`. Copy the actual media into the deck. |
+| `leftBrace`, `rightBrace` | Resize using `w`, `h`; optional `rotation` in clockwise degrees about the center. `color` sets the brace fill. |
+| `emoji` | Set `symbol` to a Unicode emoji, e.g. `"🚀"`. The icon fits inside `w` × `h` without stretching. |
 | `python` | `src` such as `code/summary.py`; `presentation` is `"output"` (default) or `"live"`. |
 | `slideCounter`, `currentDate` | **Template only.** Optional `size` and `color`; omit `content`. Values are computed when displayed. |
 
@@ -66,6 +68,8 @@ All object types accept `opacity` (0–1, default 1), `shadow` (boolean, default
 `template` is optional and paints behind every slide. Put repeated logos, rules, and footers in `template.elements` rather than copying them per slide. It accepts all static object types, not `python` or `video`. Set `backgroundColor` to `#rrggbb`, `backgroundImage` to an `assets/` path, and `backgroundFit` to `cover` or `contain`. Set `resolution` with integer `width` and `height` (160–8192 each); the default is 1920 × 1080. Changing aspect ratio does not reflow content. To transfer a template with its images, use **Edit template → Export / Import**; a `.sttemplate.json` package is not a deck.
 
 ## Modify and manage
+
+For a free-angle line, set `endpoints` to `[[startX,startY],[endX,endY]]` as fractions (0–1) of its own bounding box. These take precedence over `direction`; omit them to use a preset. Leave space around the stroke and arrowheads inside the box. Stacking order is the order of `elements` from back to front within each layer, not a separate z-index.
 
 - **Revise:** locate the slide and object by ID, not by a possibly duplicated title. Change its `content`, geometry, style, or `src`. Retain other fields. Prefer a takeaway title and one readable visual or evidence block per slide.
 - **Insert or move:** insert a slide in `slides` at the desired position, or move the existing slide object. No renumbering is required. Move an element within `elements` only to change its stacking order.

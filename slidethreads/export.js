@@ -70,11 +70,12 @@ async function exportDocument(pdf){
       const b=make('div');b.className='item';slide.append(b);
       Object.assign(b.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px',fontSize:(e.size||30)+'px',color:e.color||''});
       appearance(b,e);
+      if(isBrace(e))b.style.transform=`rotate(${e.rotation||0}deg)`;
       switch(e.type){
         case 'text':b.textContent=e.content;break;
         case 'slideCounter':b.textContent=`${i+1} / ${model.slides.length}`;break;
         case 'currentDate':b.textContent=today;break;
-        case 'line':case 'rectangle':case 'arrow':case 'ellipse':b.append(graphic(e));break;
+        case 'leftBrace':case 'rightBrace':case 'emoji':case 'line':case 'rectangle':case 'arrow':case 'ellipse':b.append(graphic(e));break;
         case 'image':case 'video':{
           const still=e.type==='video'&&pdf,m=make(e.type==='video'&&!still?'video':'img');m.src=still?await poster(e.src):await asset(e.src);if(m.tagName==='VIDEO'){m.controls=true;m.preload='metadata';}b.append(m);break;
         }

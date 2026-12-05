@@ -52,6 +52,7 @@ function thumbnail(s,i,height){
     const {x,y,w,h,type}=e;
     const group=svgNode('g',{}),box=svgNode('svg',{x,y,width:w,height:h,overflow:'hidden'});svg.append(group);group.append(box);
     appearance(group,{...e,backdrop:null});if(hasBackdrop(e)&&e.backdrop)box.append(svgNode('rect',{width:w,height:h,fill:e.backdrop}));
+    if(isBrace(e))group.setAttribute('transform',`rotate(${e.rotation||0} ${x+w/2} ${y+h/2})`);
     if(isGraphic(e))box.append(graphic(e));
     else if(type==='image')box.append(svgNode('image',{width:w,height:h,href:assetUrl(e.src)}));
     else {

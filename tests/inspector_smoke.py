@@ -15,7 +15,7 @@ def check(page, root):
     page.on('request', lambda req: runs.append(req) if req.url.endswith('/api/run') else None)
     palette = page.locator('#objectPalette')
     existing = palette.get_by_role('button', name='Add Python from file')
-    expect(palette.get_by_role('button')).to_have_count(11)
+    expect(palette.get_by_role('button')).to_have_count(14)
     palette.get_by_role('button', name='Add ellipse').click()
     expect(page.locator('#objects option:checked')).to_contain_text('ellipse')
     page.get_by_role('button', name='Remove object').click()
@@ -101,6 +101,31 @@ def check_graphics(page):
         assert page.evaluate('''async pdf=>{const d=new DOMParser().parseFromString(await exportDocument(pdf),'text/html'),line=d.querySelector('.item line');return line.getAttribute('stroke')==='#cc6600' && line.closest('.item').style.opacity==='0.6' && line.closest('.item').style.filter.includes('5px') && d.querySelectorAll('.item [stroke="#113355"]').length===3;}''',pdf)
 
 
+def check_arrangement(page):
+    palette=page.locator('#objectPalette');props=page.locator('#properties');box=page.locator('#layout .selected')
+    palette.get_by_role('button',name='Add line',exact=True).click()
+    def points():
+        return box.evaluate("b=>{const l=b.querySelector('line');return [1,2].map(n=>[parseFloat(b.style.left)+Number(l.getAttribute('x'+n)),parseFloat(b.style.top)+Number(l.getAttribute('y'+n))]);}")
+    for i,name in enumerate(('Move line start','Move line end')):
+        before=points();handle=box.get_by_role('button',name=name);handle.scroll_into_view_if_needed();h=handle.bounding_box();x=h['x']+h['width']/2;y=h['y']+h['height']/2
+        assert handle.evaluate("(b,p)=>document.elementFromPoint(...p)===b",[x,y]),(h,page.evaluate("p=>document.elementFromPoint(...p)?.outerHTML",[x,y]));page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+18,y+28,steps=4);page.mouse.up();after=points()
+        assert all(abs(a-b)<0.001 for a,b in zip(before[1-i],after[1-i])) and after[i]!=before[i],(i,before,after,box.evaluate("b=>b.outerHTML"))
+    expect(props.get_by_label('Direction')).to_have_value('custom')
+    for label in ('Add left brace','Add right brace'):
+        palette.get_by_role('button',name=label).click();props.get_by_label('Rotation (degrees)').fill('75');props.get_by_label('w',exact=True).fill('62')
+        assert 'rotate(75deg)' in box.get_attribute('style')
+    palette.get_by_role('button',name='Add emoji').click();page.locator('#emojiPicker').get_by_role('button',name='Rocket').click()
+    expect(box.locator('svg text')).to_have_text('🚀');ident=box.get_attribute('data-id')
+    order=lambda:page.locator('#layout .obj:not(.template-object)').evaluate_all('bs=>bs.map(b=>b.dataset.id)')
+    original=order();n=len(original)
+    for label,idx in [('Send to back',0),('Move one layer forward',1),('Bring to front',n-1),('Move one layer backward',n-2)]:
+        props.get_by_role('button',name=label).click();assert order().index(ident)==idx
+    last=order();page.click('#save');expect(page.locator('#status')).to_have_text('Saved');page.click('#reload');expect(page.locator('#status')).to_have_text('Loaded from disk');assert order()==last
+    assert page.evaluate('elements().some(e=>e.endpoints?.length===2)');expect(page.locator('#slides svg text').filter(has_text='🚀')).to_have_count(1)
+    for pdf in (False,True):
+        assert page.evaluate('''async pdf=>{const d=new DOMParser().parseFromString(await exportDocument(pdf),'text/html'),items=[...d.querySelectorAll('.item')];return items.at(-2).textContent==='🚀'&&items.filter(el=>el.style.transform==='rotate(75deg)').length===2;}''',pdf)
+
+
 if __name__=='__main__':
     with TemporaryDirectory() as tmp, sync_playwright() as pw:
         root=Path(tmp)/'deck'
@@ -108,5 +133,5 @@ if __name__=='__main__':
         with serve(root) as url:
             browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or pw.chromium.executable_path)
             page=browser.new_page(viewport={'width':1400,'height':900});page.set_default_timeout(5000)
-            page.goto(url); check(page,root); check_canvas_shortcuts(page); check_graphics(page); browser.close()
+            page.goto(url); check(page,root); check_canvas_shortcuts(page); check_graphics(page); check_arrangement(page); browser.close()
         print('Inspector browser smoke test passed')

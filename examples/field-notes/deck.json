@@ -267,6 +267,33 @@
           "presentation": "live"
         }
       ]
+    },
+    {
+      "id": "8fe55c6f-430a-4e8e-a36b-df951bfbd4b0",
+      "title": "Untitled slide",
+      "elements": [
+        {
+          "id": "a8576d14-c3f7-4117-a626-db2e3682459a",
+          "type": "rectangle",
+          "x": 336,
+          "y": 201,
+          "w": 393,
+          "h": 163,
+          "color": "#7865a4",
+          "borderStyle": "solid",
+          "borderWidth": 4,
+          "opacity": 0.74,
+          "shadow": true
+        },
+        {
+          "id": "6c3648f4-c334-482e-8809-6d0958688d1a",
+          "type": "rectangle",
+          "x": 148,
+          "y": 138,
+          "w": 400,
+          "h": 120
+        }
+      ]
     }
   ]
 }
