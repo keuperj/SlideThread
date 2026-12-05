@@ -75,6 +75,7 @@ function showOutput(box,out) {
   if(out.html)box.append(frame(out.html,true));
 }
 async function runCell(e) {
+  if(!initialized){say('Initialize the deck workspace before running cells.');return;}
   if(running.has(e.id))return;running.add(e.id);
   const src=e.src, session=deck, live=presenting() && e.presentation==='live' ? liveOutputs : null;
   try {
@@ -195,7 +196,30 @@ function draw(){
   $('objects').value=selected||'';properties(elements().find(e=>e.id===selected));
   $('position').textContent=templateEditing?'Shared slide template':`Slide ${index+1} of ${deck.slides.length}`;paint();fit();
 }
-async function load(){if(dirty&&!confirm('Discard unsaved browser edits and reload files?'))return;try{const r=await api('deck');deck=r.deck;revision=r.revision;dirty=false;outputs.clear();sources.clear();jump(index);say('Loaded from disk');}catch(err){say(err.message);}}
+let initializing=false, needsTrust=false, initialized=false;
+async function initializeMode(reason,done){
+  if(initializing)return;
+  const splash=$('initSplash'),retry=$('initRetry'),dismiss=$('initDismiss'),bar=$('initProgress');
+  if(!splash.open)splash.showModal();
+  $('initHeading').textContent=reason;$('initError').textContent='';bar.hidden=false;bar.removeAttribute('value');
+  retry.hidden=dismiss.hidden=true;initialized=false;
+  const recover=(label,action)=>{bar.hidden=true;retry.textContent=label;retry.hidden=dismiss.hidden=false;retry.onclick=action;};
+  dismiss.onclick=()=>{splash.close();say('Python not initialized · use Rerun code/init.py to retry');};
+  if(needsTrust){
+    $('initPhase').textContent='This GitHub deck can install dependencies and run code/init.py with your user permissions. Review the files first. Trust this deck?';
+    recover('Trust and initialize',()=>{needsTrust=false;initializeMode(reason,done);});return;
+  }
+  initializing=true;$('initPhase').textContent='Preparing the Python workspace and running code/init.py…';
+  try{
+    await api('initialize',{});initialized=true;bar.value=1;bar.max=1;splash.close();done();
+  }catch(err){
+    $('initPhase').textContent='Initialization failed. Fix the setup file or environment and retry.';
+    $('initError').textContent=err.message;recover('Retry',()=>initializeMode(reason,done));
+  }finally{initializing=false;}
+}
+$('initSplash').oncancel=e=>{e.preventDefault();if(!initializing)$('initDismiss').click();};
+$('rerunInit').onclick=()=>initializeMode('Rerun deck setup',()=>say(dirty?'Initialized · unsaved edits':'Initialized'));
+async function load(){if(dirty&&!confirm('Discard unsaved browser edits and reload files?'))return;try{const r=await api('deck');deck=r.deck;revision=r.revision;dirty=false;outputs.clear();sources.clear();needsTrust=r.confirmInit;jump(index);await initializeMode('Opening editor',()=>say('Loaded from disk'));}catch(err){say(err.message);}}
 $('reload').onclick=load;$('save').onclick=async()=>{
   const at=change, edits=Object.create(null);$('save').disabled=true;
   for(const s of deck.slides)for(const e of s.elements){const doc=e.type==='python'&&sources.get(e.src);if(doc&&(doc.text!==doc.saved||doc.revision===null))edits[e.src]={text:doc.text,revision:doc.revision};}
@@ -227,9 +251,16 @@ function addObject(type,src,point){
   if(point){e.x=point.x;e.y=point.y;}
   if(templateEditing)(deck.template??={}).elements??=[];elements().push(e);selected=e.id;changed();draw();
 }
-function present(on){if(on){liveOutputs=new Map();if(templateEditing){templateEditing=false;selected=null;}}document.body.classList.toggle('present',on);draw();}
+function present(on){
+  if(on){
+    initializeMode('Starting presentation',()=>{liveOutputs=new Map();if(templateEditing){templateEditing=false;selected=null;}document.body.classList.add('present');draw();});
+  }else{
+    document.body.classList.remove('present');draw();initializeMode('Returning to editor',()=>say(dirty?'Unsaved edits':'Ready'));
+  }
+}
 $('present').onclick=()=>present(true);$('exit').onclick=()=>present(false);$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
 onkeydown=e=>{
+  if($('initSplash').open)return;
   if(!presenting()){
     if(e.key==='Delete' && selected && !e.defaultPrevented && !e.repeat && !e.isComposing &&
        !e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey && !e.target.isContentEditable &&

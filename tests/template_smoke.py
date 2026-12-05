@@ -26,7 +26,7 @@ def serve(root):
 
 def check(page, tmp):
     source, target = tmp/'source', tmp/'target'
-    shutil.copytree(REPO/'examples/field-notes', source, ignore=shutil.ignore_patterns('.venv', '__pycache__'))
+    shutil.copytree(REPO/'examples/field-notes', source, ignore=shutil.ignore_patterns('.venv', '__pycache__', '.slidethreads-github.json'))
     subprocess.run([sys.executable, '-m', 'slidethreads', 'init', str(target)], cwd=REPO, check=True)
     doc = json.loads((source/'deck.json').read_text())
     doc['template'] = {'backgroundImage':'assets/field-paper.svg','elements':[]}
@@ -72,7 +72,7 @@ def check(page, tmp):
         page.keyboard.press('Escape')
         page.click('#addSlide')
         expect(page.locator('#layout').get_by_text('2 / 2', exact=True)).to_be_visible()
-        page.click('#present'); page.keyboard.press('ArrowLeft')
+        page.click('#present'); expect(page.locator('body.present')).to_be_visible(); page.keyboard.press('ArrowLeft')
         expect(page.locator('#layout').get_by_text('1 / 2', exact=True)).to_be_visible()
         frame = page.locator('#frame').bounding_box()
         assert abs(frame['width']/frame['height'] - .75) < .001

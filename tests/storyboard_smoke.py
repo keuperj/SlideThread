@@ -44,7 +44,7 @@ def check(page, root):
 
 if __name__=='__main__':
     with TemporaryDirectory() as tmp, sync_playwright() as pw:
-        root=Path(tmp)/'deck';shutil.copytree(REPO/'examples/field-notes',root,ignore=shutil.ignore_patterns('.venv','__pycache__'))
+        root=Path(tmp)/'deck';shutil.copytree(REPO/'examples/field-notes',root,ignore=shutil.ignore_patterns('.venv','__pycache__','.slidethreads-github.json'))
         with serve(root) as url:
             browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or pw.chromium.executable_path)
             page=browser.new_page(viewport={'width':1400,'height':900});page.set_default_timeout(5000)

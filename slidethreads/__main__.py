@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
-from .deck import atomic, encode, initialize, local_file, require, revision, snapshot, validate
+from .deck import atomic, encode, ensure_init, initialize, local_file, require, revision, snapshot, validate
 from .template_io import LIMIT, SUFFIXES, export_template, import_template
 from . import github_sync
 
@@ -19,6 +19,7 @@ class Workspace:
         self.root = root
         self.process = None
         self.lock = threading.Lock()
+        self.ready = False
 
     def stop(self):
         if self.process:
@@ -28,19 +29,29 @@ class Workspace:
             self.process.stdout.close()
             self.process = None
 
-    def run(self, path, source=None):
+    def execute(self, path, source=None, setup=False):
         with self.lock:
+            if setup:
+                self.ready = False
+            else:
+                require(self.ready and self.process and self.process.poll() is None, 'Run deck initialization before executing cells.')
             if not self.process or self.process.poll() is not None:
                 self.stop()
                 subprocess.run(['uv', 'sync'], cwd=self.root, check=True, timeout=180)
                 self.process = subprocess.Popen([self.root / '.venv/bin/python', '-u', HERE / 'worker.py'], cwd=self.root, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-            self.process.stdin.write(json.dumps({'path': str(path), 'source': source}) + '\n')
+            self.process.stdin.write(json.dumps({'path': str(path), 'source': source, 'setup': setup}) + '\n')
             self.process.stdin.flush()
-            return json.loads(self.process.stdout.readline())
+            result = json.loads(self.process.stdout.readline())
+            if setup:
+                require('error' not in result, result.get('error', 'Initialization failed'))
+                self.ready = True
+                return {'ready': True}
+            return result
 
 
 def serve(root, port):
     snapshot(root)
+    ensure_init(root)
     workspace = Workspace(root)
     writes = threading.Lock()
 
@@ -65,13 +76,13 @@ def serve(root, port):
                 path = unquote(urlsplit(self.path).path)
                 if not post:
                     if path == '/api/deck':
-                        return self.send(snapshot(root))
+                        return self.send({**snapshot(root), 'confirmInit': (root/github_sync.STATE).exists() and not workspace.ready})
                     if path == '/api/github/status':
                         return self.send(github_sync.status(root))
                     if path == '/api/code-files':
                         code = root / 'code'
                         return self.send(sorted(p.relative_to(root).as_posix() for p in code.rglob('*.py')
-                                                if p.resolve().is_relative_to(code) and p.is_file()))
+                                                if p.resolve().is_relative_to(code) and p.is_file() and p.resolve()!=code/'init.py'))
                     if path == '/api/images':
                         assets = root / 'assets'
                         return self.send(sorted(p.relative_to(root).as_posix() for p in assets.rglob('*')
@@ -87,6 +98,8 @@ def serve(root, port):
                 length = int(self.headers['Content-Length'])
                 require(0 < length <= (LIMIT if path == '/api/template/import' else 4_000_000), 'Request size exceeds limit')
                 data = json.loads(self.rfile.read(length))
+                if path == '/api/initialize':
+                    return self.send(workspace.execute(local_file(root, 'code/init.py', 'code'), setup=True))
                 if path == '/api/github/sync':
                     with writes:
                         return self.send(github_sync.sync(root,data))
@@ -127,7 +140,7 @@ def serve(root, port):
                     return self.send({'html':out.stdout})
                 if path == '/api/run':
                     file = local_file(root, data['src'], 'code')
-                    return self.send(workspace.run(file, data.get('source')))
+                    return self.send(workspace.execute(file, data.get('source')))
                 return self.send({}, status=404)
             except Exception as exc:
                 self.send({'error':str(exc)}, status=400)

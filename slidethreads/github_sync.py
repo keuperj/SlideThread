@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from .deck import atomic, encode, require, revision, snapshot
+from .deck import INIT_SOURCE, atomic, encode, require, revision, snapshot
 
 STATE = '.slidethreads-github.json'
 REPO = r'[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}'
@@ -91,6 +91,10 @@ def pull(root, repo):
         snapshot(stage)
         # Check the whole destination before changing a single file, including additions/deletions.
         local={name:read('hash-object','--stdin',data=p.read_bytes()).decode().strip() for name,p in files(root).items()}
+        # Serving a legacy remote creates an empty starter hook. It is not a user edit.
+        hook=root/'code/init.py'
+        if 'code/init.py' not in old and 'code/init.py' in local and hook.read_bytes()==INIT_SOURCE.encode():
+            local.pop('code/init.py')
         require(local==old,'Local deck files have changed. Publish or back up your edits, or choose another folder.')
         for name in set(blobs)|set(old)|{'assets','code',STATE}:
             path=root/name

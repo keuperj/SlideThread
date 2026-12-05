@@ -20,7 +20,7 @@ python3 -m slidethreads serve --github OWNER/REPO
 python3 -m slidethreads serve ./my-talk --github https://github.com/OWNER/REPO --port 9000
 ```
 
-Open the localhost address printed by the server. The first command uses `./REPO` by default. The repository’s default branch must contain `deck.json` at its root. Only deck files are imported; opening a deck does not install dependencies or execute its Python. Public decks require Git; for a private deck, sign in with `gh auth login --hostname github.com --web` first. SlideThreads does not request or save a password.
+Open the localhost address printed by the server. The first command uses `./REPO` by default. The repository’s default branch must contain `deck.json` at its root. Fetching files does not execute Python. Review the downloaded code and dependencies before selecting **Trust and initialize** in the editor. Public decks require Git; for a private deck, sign in with `gh auth login --hostname github.com --web` first. SlideThreads does not request or save a password.
 
 Run the same command again to fetch updates. It refuses to overwrite a different deck or locally modified deck files. To keep editing without fetching, use `python3 -m slidethreads serve ./my-talk` with your local folder instead. The editor’s **Sync to GitHub** action can publish saved edits back to the linked repository.
 
@@ -65,9 +65,13 @@ External agents: start with [AGENTS.md](AGENTS.md) for collaboration and handoff
 
 ## Execution and trust
 
+Every deck has a hidden startup script, `code/init.py`; older decks get a starter file when served. Put shared imports, functions, and data preparation there, not in slide objects. On opening or reloading the editor, starting a presentation, or returning to edit mode, SlideThreads runs the saved script in the same Python namespace as all slide cells. A splash screen with an indeterminate progress bar waits for completion. Navigation between slides never reruns it. Use the edit banner’s **Rerun code/init.py** icon after editing the file on disk. A failure shows a traceback and lets you retry or return to editing without Python.
+
+Initialization reruns in place, not in a fresh namespace: make setup repeatable, and restart the server for a clean Python process. Normal setup output is not shown on slides. The first initialization syncs the deck’s uv environment; local decks run automatically when opened in the browser. Serve only trusted decks. `check` and GitHub download alone do not execute setup.
+
 ### Publish a saved deck to GitHub
 
-The edit banner has icon buttons for **Reload files**, **Save**, **Sync to GitHub** (cloud/upload), and **Present**. Hover or use a screen reader for labels. GitHub publishing is optional. On the machine running SlideThreads, install Git and GitHub CLI and sign in outside the editor:
+The edit banner has icon buttons for **Reload files**, **Save**, **Rerun code/init.py**, **Sync to GitHub** (cloud/upload), and **Present**. Hover or use a screen reader for labels. GitHub publishing is optional. On the machine running SlideThreads, install Git and GitHub CLI and sign in outside the editor:
 
 ```sh
 gh auth login --hostname github.com --web

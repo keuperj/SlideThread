@@ -22,6 +22,8 @@ python3 -m slidethreads serve "$DECK"
 
 ## A complete first slide
 
+`code/init.py` runs in the shared Python namespace at editor and presentation startup, not on slide navigation. Put repeatable imports and helper definitions there; edit it on disk and use **Rerun code/init.py** to apply changes. Do not reference the startup file as a slide cell. Review the setup and dependencies before opening an unfamiliar deck; `check` remains non-executing.
+
 For a **new deck only**, the following can replace the starter `deck.json`. It has no external files or runtime dependencies. For an existing presentation, insert or modify only the requested objects instead.
 
 ```json

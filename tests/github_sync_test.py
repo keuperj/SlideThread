@@ -31,7 +31,7 @@ class GithubSyncTest(unittest.TestCase):
     def test_roundtrip(self):
         r=self.root;(r/'code/demo.py').write_text('print(1)');(r/'assets/.secret').write_text('secret');(r/'assets/link').symlink_to(self.work/'README.md')
         blobs,changed=sync.publish(r,str(self.remote),'main',{});self.assertTrue(changed)
-        self.assertEqual(set(blobs),{'deck.json','code/demo.py','pyproject.toml'})
+        self.assertEqual(set(blobs),{'deck.json','code/init.py','code/demo.py','pyproject.toml'})
         self.assertFalse(sync.publish(r,str(self.remote),'main',blobs)[1]);self.assertEqual(self.git('--git-dir',self.remote,'show','main:README.md'),'keep me')
         (r/'code/demo.py').unlink();blobs,_=sync.publish(r,str(self.remote),'main',blobs)
         self.assertNotIn('code/demo.py',self.git('--git-dir',self.remote,'ls-tree','-r','--name-only','main'))

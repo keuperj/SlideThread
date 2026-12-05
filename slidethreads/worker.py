@@ -18,7 +18,7 @@ for line in sys.stdin:
             path = Path(cell['path'])
             scope['__file__'] = str(path)
             tree = ast.parse(cell['source'] if cell['source'] is not None else path.read_text(), str(path))
-            expr = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
+            expr = tree.body.pop() if not cell.get('setup') and tree.body and isinstance(tree.body[-1], ast.Expr) else None
             exec(compile(tree, str(path), 'exec'), scope)
             value = eval(compile(ast.Expression(expr.value), str(path), 'eval'), scope) if expr else None
             if hasattr(value, 'to_plotly_json') and hasattr(value, 'to_html'):

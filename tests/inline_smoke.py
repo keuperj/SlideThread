@@ -64,7 +64,7 @@ def check(page, root):
     expect(page.locator('.output pre')).to_have_text('33')
     assert file.read_text() == original
 
-    for ident, value in [('headline', 'New title'), ('intro', '**Inline** preview'), ('stripe', '#778899')]:
+    for ident, value in [('headline', 'New title'), ('intro', '**Inline** preview'), ('test-stripe', '#778899')]:
         obj = page.locator(f'[data-id={ident}]')
         obj.dblclick()
         edit = obj.locator('.inline-edit')
@@ -84,7 +84,7 @@ def check(page, root):
     page.click('#save')
     expect(page.locator('#status')).to_have_text('Saved')
     assert file.read_text() == 'print(n+2)'
-    heading = json.loads((root/'deck.json').read_text())['slides'][0]['elements'][2]
+    heading = next(e for e in json.loads((root/'deck.json').read_text())['slides'][0]['elements'] if e['id']=='headline')
     assert heading['x'] > 60 and heading['w'] > 850
     page.locator('#slides button').nth(1).click()
     formula = page.locator('[data-id=formula]')
@@ -96,6 +96,7 @@ def check(page, root):
     code.press('Shift+Enter')
     expect(page.locator('.output pre')).to_have_text('34')
     page.click('#present')
+    expect(page.locator('body.present')).to_be_visible()
     assert not page.locator('.code-pane,.handle').count()
     expect(page.locator('.output pre')).to_have_text('34')
     for key, slide_number in [('ArrowUp', 1), ('Space', 2), ('ArrowDown', 3), ('ArrowUp', 2)]:
@@ -159,9 +160,10 @@ def check(page, root):
 if __name__ == '__main__':
     with TemporaryDirectory() as tmp, sync_playwright() as pw:
         root = Path(tmp)/'deck'
-        shutil.copytree('examples/field-notes', root, ignore=shutil.ignore_patterns('.venv', '__pycache__'))
+        shutil.copytree('examples/field-notes', root, ignore=shutil.ignore_patterns('.venv', '__pycache__', '.slidethreads-github.json'))
         layout = root/'deck.json'
         fixture = json.loads(layout.read_text())
+        fixture['slides'][0]['elements'].append({'id':'test-stripe','type':'rectangle','x':0,'y':0,'w':18,'h':540})
         fixture['template'] = {'elements':[{'id':'master-footer','type':'text','content':'Footer',
                                             'x':60,'y':490,'w':500,'h':40,'size':20}]}
         layout.write_text(json.dumps(fixture))

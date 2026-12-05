@@ -8,6 +8,18 @@ from pathlib import Path
 
 
 KINDS = 'text rectangle ellipse arrow image video markdown latex python'.split()
+INIT_SOURCE = '# Shared deck setup: put imports and helper functions here.\n'
+
+
+def ensure_init(root):
+    path = local_file(root, 'code/init.py', 'code')
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with path.open('x') as out:
+            out.write(INIT_SOURCE)
+    except FileExistsError:
+        require(path.is_file(), 'Expected a file at code/init.py')
+    return path
 TEMPLATE_KINDS = [kind for kind in KINDS if kind not in ('python', 'video')] + ['slideCounter', 'currentDate']
 
 
@@ -84,5 +96,6 @@ def initialize(root):
     require(not any(root.iterdir()), 'Choose an empty deck directory')
     (root / 'assets').mkdir()
     (root / 'code').mkdir()
+    ensure_init(root)
     (root / 'pyproject.toml').write_text('[project]\nname = "slide-workspace"\nversion = "0.1.0"\nrequires-python = ">=3.10"\ndependencies = []\n')
     (root / 'deck.json').write_bytes(encode({'version': 1, 'title': root.name, 'slides': [{'id':'intro','title':'Opening','elements':[{'id':'heading','type':'text','content':root.name,'x':80,'y':190,'w':800,'h':120,'size':60}]}]}))
