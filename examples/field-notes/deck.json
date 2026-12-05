@@ -34,15 +34,6 @@
       "title": "Observations",
       "elements": [
         {
-          "id": "stripe",
-          "type": "rectangle",
-          "x": 0,
-          "y": 0,
-          "w": 18,
-          "h": 540,
-          "color": "#458968"
-        },
-        {
           "id": "label",
           "type": "text",
           "x": 60,

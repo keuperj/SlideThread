@@ -51,6 +51,18 @@ python3 -m slidethreads serve my-talk
 
 ## Execution and trust
 
+### Publish a saved deck to GitHub
+
+The edit banner has icon buttons for **Reload files**, **Save**, **Sync to GitHub** (cloud/upload), and **Present**. Hover or use a screen reader for labels. GitHub publishing is optional. On the machine running SlideThreads, install Git and GitHub CLI and sign in outside the editor:
+
+```sh
+gh auth login --hostname github.com --web
+```
+
+Save your edits, open **Sync to GitHub**, review the destination and file list, and confirm. If no repository is linked, select an existing one, enter `owner/name`, or choose **Create a private repository**. A GitHub `origin` in the deck’s **own** Git repository is recognized; a parent project’s remote is never used. SlideThreads does not ask for or store your GitHub password or token. It delegates authentication to the local GitHub CLI.
+
+Sync publishes **one way**, to the root of the repository’s default branch. Included: `deck.json`, `pyproject.toml`, `uv.lock` when present, `.py` files under `code/`, and nonhidden assets. Hidden files/directories, symlinks, Python caches, `.venv`, and unrelated project files are excluded. Review your assets and source for sensitive content before publishing. Previously published deck files removed locally are removed remotely on sync. Unrelated repository files are preserved. Differing existing files on first attachment or conflicting remote edits stop the sync; no automatic pull, merge, or force push occurs. Protected branches may reject publishing. The deck-local `.slidethreads-github.json` remembers only the target and file hashes; it is not published. Remove that file to forget a manual association.
+
 On first run the server calls `uv sync` in the deck, then starts its `.venv` Python interpreter. Add dependencies with `uv add` from the deck directory. Cells run on demand in invocation order, in one persistent namespace; their current directory is the deck folder. Standard output, exceptions, and the final expression are displayed. Return a Plotly figure or an object implementing `_repr_html_()` for interactive HTML. Output is session-only. Restart the server to reset Python or pick up changed dependencies.
 
 **Open only trusted decks.** Python and dependency installation run with your OS permissions, not in a sandbox. HTML output runs in a sandboxed iframe; this does not isolate Python. Serve locally, not through a public proxy. This prototype does not include hosted model chat, PowerPoint import/export, or multi-user merging. External agents participate through the folder format.
