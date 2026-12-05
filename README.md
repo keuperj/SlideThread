@@ -10,7 +10,7 @@ On Linux or macOS, install Python 3.10+, `uv` (Python cells), and `pandoc` (Mark
 python3 -m slidethreads serve examples/field-notes
 ```
 
-Open the loopback address printed in the terminal. Click **▶** in the lower-right corner of the first Python code box, then run the cell on slide 2. Hover a bar to see its observation. **Present** hides the editing controls and shows cell output; use the arrow keys to navigate and Escape to return.
+Open the loopback address printed in the terminal. Click **▶** in the lower-right corner of the first Python code box, then run the cell on slide 2. Hover a bar to see its observation. In **Present** mode, press **↓**, **→**, or **Space** for the next slide, **↑** or **←** for the previous slide, and **Escape** to return to the editor.
 
 ## Edit on the slide
 
@@ -23,7 +23,7 @@ The five-slide **Field notes** demo includes text and Markdown, LaTeX, a Python-
 - Double-click text, Markdown, or LaTeX to edit its source. Press **Shift+Enter** to render it in place; plain Enter still inserts a newline. The same shortcut applies a shape or arrow’s fill and an image or video’s `assets/` path. Clicking away still previews your edits.
 - Select any object and drag its move or resize handle to adjust its layout. The inspector remains available for precise coordinates.
 - Type directly in a Python box. **Shift+Enter** and **▶** both run the visible code in the shared workspace. Running does not write files. **Save** persists layout and code drafts; it checks edited Python files for external changes first.
-- Select a Python box and choose **During presentation** in the inspector. **Output only** (the default) hides the source and shows the latest session output; run it in the editor before presenting. **Show code + Play** lets you edit code on the slide and starts each presentation with no output. Only **▶** runs the current draft. While typing, arrow keys move the cursor and Shift+Enter inserts a newline. Your edits survive slide changes and remain in the editor after you exit; choose **Save** to write them to disk. Neither mode executes Python on slide entry. In deck JSON, the optional `presentation` field on a Python element is `"output"` or `"live"`.
+- Select a Python box and choose **During presentation** in the inspector. **Output only** (the default) hides the source and shows the latest session output; run it in the editor before presenting. **Show code + Play** lets you edit code on the slide and starts each presentation with no output. Press **Shift+Enter** inside the code box or click **▶** to run the current draft. While typing, arrow keys move the cursor, Space inserts a space, and Enter inserts a newline. Your edits survive slide changes and remain in the editor after you exit; choose **Save** to write them to disk. Neither mode executes Python on slide entry. In deck JSON, the optional `presentation` field on a Python element is `"output"` or `"live"`.
 
 ```sh
 python3 -m slidethreads init my-talk

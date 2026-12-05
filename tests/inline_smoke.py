@@ -98,6 +98,9 @@ def check(page, root):
     page.click('#present')
     assert not page.locator('.code-pane,.handle').count()
     expect(page.locator('.output pre')).to_have_text('34')
+    for key, slide_number in [('ArrowUp', 1), ('Space', 2), ('ArrowDown', 3), ('ArrowUp', 2)]:
+        page.keyboard.press(key)
+        expect(page.locator('#position')).to_have_text(f'Slide {slide_number} of 5')
     page.keyboard.press('Escape')
     code.click()
     page.get_by_label('During presentation').select_option('live')
@@ -114,10 +117,18 @@ def check(page, root):
     code.press('ArrowLeft')
     assert code.evaluate('el => el.selectionStart') == len('print(n+9')
     code.press('ArrowRight')
-    code.press('Shift+Enter')
-    draft = 'print(n+9)\n'
+    code.press('Enter')
+    code.press('Space')
+    code.press('ArrowUp')
+    code.press('ArrowDown')
+    draft = 'print(n+9)\n '
     expect(code).to_have_value(draft)
     expect(page.locator('.output')).to_be_hidden()
+    code.press('Shift+Enter')
+    expect(page.locator('.output pre')).to_have_text('40')
+    expect(code).to_have_value(draft)
+    expect(code).to_be_focused()
+    assert len(runs) == 1
     page.locator('.play').click()
     expect(page.locator('.output pre')).to_have_text('40')
     page.keyboard.press('ArrowLeft')
@@ -128,7 +139,7 @@ def check(page, root):
     page.keyboard.press('Escape')
     page.click('#present')
     expect(page.locator('.output')).to_be_hidden()
-    assert len(runs) == 1
+    assert len(runs) == 2
     code.press('Escape')
     expect(code).to_have_value(draft)
     source = root / 'code/figure.py'

@@ -81,13 +81,11 @@ function pythonBox(b,e) {
   if(editing || e.presentation==='live') {
     const code=node('textarea'), pane=node('div'), play=node('button');pane.className='code-pane';
     code.setAttribute('aria-label','Python code: '+e.src);code.spellcheck=false;code.disabled=true;
-    play.className='play';play.title=editing?'Run Python (Shift+Enter)':'Run Python';play.setAttribute('aria-label',play.title);play.textContent='▶';play.disabled=true;
+    play.className='play';play.title='Run Python (Shift+Enter)';play.setAttribute('aria-label',play.title);play.textContent='▶';play.disabled=true;
     pane.append(code,play);b.append(pane);sourceFor(e.src).ready.then(doc=>{
       code.value=doc.text;code.disabled=false;play.disabled=false;code.dataset.src=e.src;
       code.oninput=()=>{doc.text=code.value;changed();for(const peer of $('canvas').querySelectorAll('textarea[data-src]'))if(peer!==code&&peer.dataset.src===e.src)peer.value=doc.text;};
-      if(editing){
-        code.onkeydown=ev=>{if(ev.shiftKey&&ev.key==='Enter'){ev.preventDefault();if(!ev.repeat)runCell(e);}};
-      }
+      code.onkeydown=ev=>{if(ev.shiftKey&&ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();if(!ev.repeat)runCell(e);}};
       play.onclick=()=>runCell(e);
     }).catch(err=>{code.placeholder=err.message;say(err.message);});
   }
@@ -208,8 +206,10 @@ $('present').onclick=()=>present(true);$('exit').onclick=()=>present(false);$('p
 onkeydown=e=>{
   if(!presenting())return;
   if(e.key==='Escape')return present(false);
-  if(e.target instanceof HTMLTextAreaElement)return;
-  if(e.key==='ArrowRight')jump(index+1);
-  if(e.key==='ArrowLeft')jump(index-1);
+  if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  if(e.target.isContentEditable||e.target.closest?.('textarea,input,select,video,audio'))return;
+  if(e.key===' '&&e.target.closest?.('button'))return; // Preserve native button activation.
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();jump(index+1);}
+  if(['ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();jump(index-1);}
 };
 onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue='';}};new ResizeObserver(fit).observe($('stage'));load();
