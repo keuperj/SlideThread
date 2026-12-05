@@ -13,11 +13,22 @@ from template_smoke import REPO, serve
 def start(page, url):
     page.goto(url);expect(page.locator('#status')).to_have_text('Loaded from disk')
     page.click('#present');expect(page.locator('#toolPen')).to_be_enabled();expect(page.locator('#inkStatus')).to_have_text('')
+    expect(page.locator('#controls')).to_be_hidden()
+    page.keyboard.press('ArrowRight');expect(page.locator('#position')).to_contain_text('Slide 2')
+    page.keyboard.press('ArrowLeft');expect(page.locator('#controls')).to_be_hidden()
+    reveal(page)
+
+
+def reveal(page):
+    stage=page.locator('#stage').bounding_box()
+    page.mouse.move(stage['x']+8,stage['y']+stage['height']-1)
+    expect(page.locator('#controls')).to_be_visible()
 
 
 def draw(page):
     r=page.locator('#inkLayer').bounding_box();x=r['x']+r['width']*.3;y=r['y']+r['height']*.3
     page.mouse.move(x,y);page.mouse.down();page.mouse.move(x+50,y+30,steps=6);page.mouse.up()
+    expect(page.locator('#controls')).to_be_hidden();reveal(page)
 
 
 if __name__=='__main__':

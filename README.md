@@ -81,7 +81,7 @@ To style an object, select it on the canvas or in **Selected object**, then open
 
 ### Presenter tools (local presentation mode)
 
-Use the bottom-right **Pointer / Laser / Pen** controls during a presentation. **Pointer** lets you interact with videos and live cells. **Laser** shows a red dot over the slide without leaving marks. **Pen** draws with a mouse, stylus, or touch; choose its color and line width beside the tool. Return to Pointer to interact with content again.
+Move the mouse to the bottom edge of the presentation to reveal **Pointer / Laser / Pen** and the navigation buttons. The toolbar hides when you move back onto the slide. Keyboard users can Tab to the controls; slide navigation shortcuts also work while the toolbar is hidden. **Pointer** lets you interact with videos and live cells. **Laser** shows a red dot without leaving marks. **Pen** draws with a mouse, stylus, or touch; choose its color and line width beside the tool. Return to Pointer to interact with content again.
 
 Completed strokes are saved automatically in `annotations.json` alongside `deck.json`, keyed by slide ID. Ink follows the slide when reordered and reappears the next time you present. It is not shown in the editor or included in PDF, standalone websites, or GitHub sync. **Clear all ink** immediately removes annotations from every slide and deletes the sidecar, without changing the slide layout. If a save fails, use **Retry ink** before closing.
 
