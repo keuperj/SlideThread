@@ -16,7 +16,7 @@ const resolution=()=>deck?.template?.resolution??{width:1920,height:1080};
 const layoutWidth=960;
 const assetUrl=src=>'/'+src.split('/').map(encodeURIComponent).join('/');
 const say = text => $('status').textContent = text;
-const changed = () => { dirty = true; change++; say('Unsaved edits'); };
+const changed = () => { dirty = true; change++; say('Unsaved edits'); queueStoryboard(); };
 async function api(name, body) {
   const res = await fetch('/api/' + name, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
   const value = await res.json(); if (!res.ok) throw Error(value.error); return value;
@@ -76,6 +76,7 @@ async function runCell(e) {
     const out=await api('run',{src,source:doc.text});
     if(deck!==session||e.src!==src)return;
     outputs.set(e.id,out);
+    queueStoryboard();
     if(live)live.set(e.id,out);
     const view=$('canvas').querySelector(`[data-id="${CSS.escape(e.id)}"] .output`);
     if(view)showOutput(view,visibleOutput(e));
@@ -174,11 +175,9 @@ function properties(e) {
   const del=node('button');del.textContent='Remove object';del.onclick=()=>{elements().splice(elements().indexOf(e),1);selected=null;changed();draw();};box.append(del);
 }
 function draw(){
-  $('title').value=deck.title;$('slideTitle').value=slide().title;$('slides').replaceChildren();
-  deck.slides.forEach((s,i)=>{const b=node('button');b.textContent=`${i+1}  ${s.title}`;b.className=!templateEditing&&i===index?'active':'';b.onclick=()=>jump(i);$('slides').append(b);});
+  $('title').value=deck.title;$('slideTitle').value=slide().title;drawStoryboard();
   $('templateSettings').hidden=!templateEditing;$('slideSettings').hidden=templateEditing;
-  $('editTemplate').textContent=templateEditing?'Back to slide':'Edit template';$('editTemplate').setAttribute('aria-pressed',templateEditing);
-  $('removeSlide').disabled=templateEditing;
+  $('editTemplate').setAttribute('aria-pressed',templateEditing);
   for(const opt of $('kind').options){
     opt.hidden=!templateEditing&&templateFields.has(opt.value);
     opt.disabled=opt.hidden||(templateEditing&&['python','video'].includes(opt.value));
@@ -211,8 +210,8 @@ $('editTemplate').onclick=async()=>{
 for(const [id,key] of [['bgColor','backgroundColor'],['bgImage','backgroundImage'],['bgFit','backgroundFit']]){
   $(id).oninput=()=>{const t=deck.template??={};if($(id).value)t[key]=$(id).value;else delete t[key];changed();paint();};
 }
-$('title').oninput=e=>{deck.title=e.target.value;changed();};$('slideTitle').oninput=e=>{slide().title=e.target.value;changed();$('slides').children[index].textContent=`${index+1}  ${slide().title}`;};
-$('addSlide').onclick=()=>{deck.slides.splice(index+1,0,{id:uid(),title:'Untitled slide',elements:[]});changed();jump(index+1);};
+$('title').oninput=e=>{deck.title=e.target.value;changed();};$('slideTitle').oninput=e=>{slide().title=e.target.value;changed();};
+initStoryboard();
 $('removeSlide').onclick=()=>{if(deck.slides.length>1&&confirm('Remove this slide?')){deck.slides.splice(index,1);changed();jump(index);}};
 $('add').onclick=()=>{
   const type=$('kind').value,e={id:uid(),type,x:80,y:80,w:400,h:120};
@@ -241,6 +240,7 @@ onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue='';}};new ResizeOb
 function refreshDate(){
   const now=new Date(), next=new Date(now);
   for(const label of $('layout').querySelectorAll('[data-current-date]'))label.textContent=dateFormatter.format(now);
+  if(deck)queueStoryboard();
   next.setHours(24,0,0,0);setTimeout(refreshDate,next-now);
 }
 refreshDate();

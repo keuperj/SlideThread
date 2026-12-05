@@ -14,6 +14,8 @@ Open the loopback address printed in the terminal. Click **▶** in the lower-ri
 
 ## Edit on the slide
 
+**Storyboard.** Select a numbered thumbnail to navigate. Hover over the left-panel icons for their labels: insert a blank slide before or after the selection, clone it, move it up or down, delete it, or edit the shared template. Clones get independent objects and Python source files (including unsaved code edits); media still reference the same assets. Use **Save** to persist the new order and cloned code. Thumbnails show a lightweight layout preview; they do not play video or execute Python.
+
 For automatic footers, open **Edit template → Objects**, choose **Slide counter** or **Current date**, then click **Add**. The counter shows the current slide and total (for example, `2 / 5`). The date uses the viewer’s local date and locale and updates at midnight. Move, resize, or change the text size and color in the template editor. Both remain live when the template is exported or imported. In `template.elements`, use `type: "slideCounter"` or `type: "currentDate"` with the usual geometry; no `content` field is needed.
 
 **Edit template** opens the shared layer behind every slide. Set a background color, select an image from the deck’s `assets/` folder, and choose **Fill (crop)** or **Fit (no crop)**. Select **None** to remove the image. To use your own image, copy it into `assets/` and reopen the template picker. Add and position static objects here just as on a slide—for example a logo, footer, or rule. Click **Back to slide** to resume normal editing and **Save** to persist changes. New slides inherit the template without copying its objects.

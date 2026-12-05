@@ -72,7 +72,7 @@ def serve(root, port):
                                                 and p.suffix.lower() in SUFFIXES))
                     if path.startswith('/assets/'):
                         file = local_file(root, path[1:], 'assets')
-                    elif path in ('/', '/editor.js', '/templates.js', '/style.css'):
+                    elif path in ('/', '/editor.js', '/templates.js', '/storyboard.js', '/style.css'):
                         file = HERE / ('index.html' if path == '/' else path[1:])
                     else:
                         return self.send({}, status=404)
