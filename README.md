@@ -16,7 +16,11 @@ Open the loopback address printed in the terminal. Click **▶** in the lower-ri
 
 **Edit template** opens the shared layer behind every slide. Set a background color, select an image from the deck’s `assets/` folder, and choose **Fill (crop)** or **Fit (no crop)**. Select **None** to remove the image. To use your own image, copy it into `assets/` and reopen the template picker. Add and position static objects here just as on a slide—for example a logo, footer, or rule. Click **Back to slide** to resume normal editing and **Save** to persist changes. New slides inherit the template without copying its objects.
 
-For agents, the optional top-level `template` object accepts `backgroundColor` (`#rrggbb`), `backgroundImage` (an `assets/` path), `backgroundFit` (`cover` or `contain`), and `elements` (the usual layout objects, excluding Python and video). Template and slide IDs share one namespace. Decks without a template retain the plain white canvas.
+**Resolution and presets.** The default is Blank at Full HD (1920 × 1080, 16:9). Choose HD, 3:4 portrait, 4:3 landscape, or enter custom pixel dimensions (160–8192 per side). The preview cards apply Blank, Editorial, Blueprint, or Botanical at the selected resolution. Applying a card replaces the shared background and template objects, not individual slide content. Changing aspect ratio changes the available vertical space; existing objects are not automatically rearranged.
+
+**Reuse a template.** Click **Export…** to download the current template (even before saving the deck) as a `.sttemplate.json` file. Your browser controls the download location. In another deck, choose **Edit template → Import…**, select that file, then **Save**. The file includes resolution, background, static objects, and the images referenced by the background and image objects. It contains no slides or Python workspace. Import copies embedded images into `assets/templates/` without overwriting existing assets; the package limit is 32 MiB. Links inside Markdown are not bundled.
+
+For agents, the optional top-level `template` object accepts `resolution` (`{"width":1920,"height":1080}` by default), `backgroundColor` (`#rrggbb`), `backgroundImage` (an `assets/` path), `backgroundFit` (`cover` or `contain`), and `elements` (the usual layout objects, excluding Python and video). Template and slide IDs share one namespace. Decks without a template retain a plain white canvas.
 
 The five-slide **Field notes** demo includes text and Markdown, LaTeX, a Python-generated interactive chart, a rectangle/ellipse/arrow diagram, a still image and playable video, and an editable live Python calculation. Its dotted background and footer belong to the shared template. All media are bundled locally.
 
@@ -34,7 +38,7 @@ python3 -m slidethreads serve my-talk
 ## Authoring with an agent
 
 1. Save pending browser edits. Ask your filesystem-capable agent to edit `deck.json`, place media in `assets/`, and write cells in `code/`. For example: “Add a summary slide to field-notes that computes the mean from `samples`.”
-2. Keep `version: 1`, a string `title`, and an ordered `slides` array. Every slide has a unique `id`, `title`, and ordered `elements`. Every element has a unique `id`, `type`, and numeric `x`, `y`, `w`, `h` in a 960 × 540 canvas. Later elements paint on top. See the example deck for working layouts.
+2. Keep `version: 1`, a string `title`, and an ordered `slides` array. Every slide has a unique `id`, `title`, and ordered `elements`. Every element has a unique `id`, `type`, and numeric `x`, `y`, `w`, `h` in logical layout units. The canvas is always 960 logical units wide; height is `960 × pixelHeight / pixelWidth` (540 at 16:9), so existing decks keep their proportions. Later elements paint on top. See the example deck for working layouts.
 3. Use `content` for text, Markdown, or delimiter-free LaTeX math. Use `src` for images, videos, and Python. Shapes are `rectangle`, `ellipse`, and `arrow`; `color` sets shape fill or text color, and `size` sets text size. Media must be in a browser-supported format.
 4. Run `python3 -m slidethreads check my-talk` to validate the layout, review the file diff, then click **Reload files**. Saves compare the loaded layout revision with the file on disk. A stale save is rejected, not merged. The UI offers explicit saves, not autosave.
 

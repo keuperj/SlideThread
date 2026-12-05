@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit, unquote
 
 from .deck import atomic, encode, initialize, local_file, require, revision, snapshot, validate
+from .template_io import LIMIT, SUFFIXES, export_template, import_template
 
 HERE = Path(__file__).resolve().parent
 
@@ -68,17 +69,23 @@ def serve(root, port):
                         assets = root / 'assets'
                         return self.send(sorted(p.relative_to(root).as_posix() for p in assets.rglob('*')
                                                 if p.resolve().is_relative_to(assets) and p.is_file()
-                                                and p.suffix.lower() in ('.png','.jpg','.jpeg','.gif','.webp','.svg','.avif','.bmp','.ico')))
+                                                and p.suffix.lower() in SUFFIXES))
                     if path.startswith('/assets/'):
                         file = local_file(root, path[1:], 'assets')
-                    elif path in ('/', '/editor.js', '/style.css'):
+                    elif path in ('/', '/editor.js', '/templates.js', '/style.css'):
                         file = HERE / ('index.html' if path == '/' else path[1:])
                     else:
                         return self.send({}, status=404)
                     return self.send(file.read_bytes(), mimetypes.guess_type(file)[0] or 'application/octet-stream')
                 length = int(self.headers['Content-Length'])
-                require(0 < length <= 4_000_000, 'Request size exceeds limit')
+                require(0 < length <= (LIMIT if path == '/api/template/import' else 4_000_000), 'Request size exceeds limit')
                 data = json.loads(self.rfile.read(length))
+                if path == '/api/template/export':
+                    return self.send(export_template(root, data['template']))
+                if path == '/api/template/import':
+                    with writes:
+                        template = import_template(root, data)
+                    return self.send(template)
                 if path == '/api/source':
                     file = local_file(root, data['src'], 'code')
                     raw = file.read_bytes() if file.exists() else None

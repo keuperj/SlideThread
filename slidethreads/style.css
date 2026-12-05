@@ -1,3 +1,4 @@
+#layout{position:relative;transform-origin:top left;width:960px}#presets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}#presets button{padding:4px;font-size:12px}#presets svg{display:block;width:100%;height:46px;margin-bottom:2px}#templateSettings [hidden]{display:none}
 .template-object{pointer-events:none}#templateSettings small{font:12px/1.3 system-ui;color:#50645b;letter-spacing:normal}
 .object-view,.obj .inline-edit{width:100%;height:100%;overflow:hidden}
 .obj .inline-edit{min-height:0;resize:none;font:inherit;color:inherit;padding:0;border:0;border-radius:0;background:#f8fff8}

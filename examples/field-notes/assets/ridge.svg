@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240" role="img" aria-label="A marked survey route across a mountain valley">
+  <path fill="#d5e9e3" d="M0 0h400v240H0z"/><circle cx="315" cy="48" r="26" fill="#f5cb83"/>
+  <path fill="#97b8ac" d="M0 140 85 60 167 133 250 42 400 145v95H0z"/>
+  <path fill="#548575" d="m0 112 74 52 100-75 87 73 79-57 60 44v91H0z"/>
+  <path fill="#305e51" d="m0 179 82-32 99 32 102-33 117 17v77H0z"/>
+  <path fill="none" stroke="#f4d18c" stroke-width="4" stroke-dasharray="6 5" d="m25 188 85-29 86 31 87-27 90 14"/>
+  <g fill="#fbeace"><circle cx="25" cy="188" r="6"/><circle cx="373" cy="177" r="6"/></g>
+</svg>

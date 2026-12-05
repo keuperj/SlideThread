@@ -28,6 +28,10 @@ def validate(deck, root):
     ids = set()
     template = deck.get('template', {})
     require(isinstance(template, dict), 'Invalid template')
+    if 'resolution' in template:
+        size = template['resolution']
+        require(isinstance(size, dict) and all(type(size.get(k)) is int and 160 <= size[k] <= 8192
+                                                for k in ('width', 'height')), 'Resolution must be 160–8192 pixels per side')
     color = template.get('backgroundColor', '#ffffff')
     require(isinstance(color, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', color), 'Expected #rrggbb background color')
     require(template.get('backgroundFit', 'cover') in ('cover', 'contain'), 'Invalid background fit')

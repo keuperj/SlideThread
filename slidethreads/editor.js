@@ -10,6 +10,8 @@ let deck, revision, index = 0, selected, dirty = false, change = 0;
 const slide = () => deck.slides[index], uid = () => crypto.randomUUID();
 let templateEditing=false, images=[];
 const master=()=>deck.template??{}, elements=()=>templateEditing?(master().elements??[]):slide().elements;
+const resolution=()=>deck?.template?.resolution??{width:1920,height:1080};
+const layoutWidth=960;
 const assetUrl=src=>'/'+src.split('/').map(encodeURIComponent).join('/');
 const say = text => $('status').textContent = text;
 const changed = () => { dirty = true; change++; say('Unsaved edits'); };
@@ -21,8 +23,11 @@ function option(value, text) { return new Option(text,value); }
 function jump(i) { templateEditing=false;index = Math.max(0,Math.min(deck.slides.length-1,i)); selected=null; draw(); }
 function fit() {
   const stage=$('stage'), pad=document.body.classList.contains('present') ? 0 : 44;
-  const scale=Math.max(.01,Math.min((stage.clientWidth-pad)/960,(stage.clientHeight-pad*2)/540));
-  $('frame').style.width=960*scale+'px'; $('frame').style.height=540*scale+'px'; $('canvas').style.transform=`scale(${scale})`;
+  const {width,height}=resolution(), scale=Math.max(.01,Math.min((stage.clientWidth-pad)/width,(stage.clientHeight-pad*2)/height));
+  Object.assign($('canvas').style,{width:width+'px',height:height+'px',transform:`scale(${scale})`});
+  Object.assign($('layout').style,{height:height*layoutWidth/width+'px',transform:`scale(${width/layoutWidth})`});
+  $('frame').style.width=width*scale+'px'; $('frame').style.height=height*scale+'px';
+  $('dimensions').textContent=`${width} × ${height}`;
 }
 function frame(html, scripts=false) {
   const f=node('iframe'); f.setAttribute('sandbox',scripts?'allow-scripts':''); f.title=scripts?'Interactive Python output':'Rendered content';
@@ -31,14 +36,14 @@ function frame(html, scripts=false) {
 function selectObject(e) {
   if(selected===e.id)return;
   selected=e.id; $('objects').value=e.id; properties(e);
-  for(const b of $('canvas').children)b.classList.toggle('selected',b.dataset.id===e.id);
+  for(const b of $('layout').children)b.classList.toggle('selected',b.dataset.id===e.id);
 }
 function handle(b,e,resize) {
   const h=node('button'); h.className='handle '+(resize?'resize':'move');
   h.title=resize?'Resize object':'Move object'; h.textContent=resize?'↘':'✥'; b.append(h);
   h.onpointerdown=ev=>{
     if(ev.button!==0)return; ev.preventDefault(); h.setPointerCapture(ev.pointerId);
-    const scale=$('canvas').getBoundingClientRect().width/960;
+    const scale=$('layout').getBoundingClientRect().width/layoutWidth;
     const [a,z]=resize?['w','h']:['x','y'], startA=e[a],startZ=e[z];
     h.onpointermove=p=>{
       const value=(start,delta)=>Math.max(resize?1:-Infinity,Math.round(start+delta/scale));
@@ -120,14 +125,14 @@ function inlineEdit(view,e) {
   input.onblur=()=>{const fresh=node('div');fresh.className='object-view';input.replaceWith(fresh);objectView(fresh,e);};
 }
 function paint() {
-  const c=$('canvas');c.replaceChildren();
+  const c=$('canvas'),layer=$('layout');layer.replaceChildren();
   const t=master();
   Object.assign(c.style,{backgroundColor:t.backgroundColor||'#ffffff',backgroundImage:t.backgroundImage?`url("${assetUrl(t.backgroundImage)}")`:'none',backgroundSize:t.backgroundFit||'cover',backgroundPosition:'center',backgroundRepeat:'no-repeat'});
   function paintObject(e,locked){
     const b=node('div'),view=node('div');view.className='object-view';b.dataset.id=e.id;
     b.className='obj'+(selected===e.id&&!presenting()?' selected':'');
     Object.assign(b.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px',fontSize:(e.size||30)+'px',color:e.color||''});
-    c.append(b);b.append(view);objectView(view,e);
+    layer.append(b);b.append(view);objectView(view,e);
     if(locked){b.classList.add('template-object');b.inert=true;}
     if(!presenting() && !locked){
       b.tabIndex=0;b.title=e.type==='python'?'Edit Python directly':'Double-click to edit';
@@ -172,6 +177,7 @@ function draw(){
   for(const opt of $('kind').options)opt.disabled=templateEditing&&['python','video'].includes(opt.value);
   if($('kind').selectedOptions[0]?.disabled)$('kind').value='text';
   if(templateEditing){const t=master(),src=t.backgroundImage||'';
+    drawTemplateControls();
     $('bgImage').replaceChildren(option('','None'),...Array.from(new Set([...images,...(src?[src]:[])]),s=>option(s,s)));
     $('bgImage').value=src;$('bgColor').value=t.backgroundColor||'#ffffff';$('bgFit').value=t.backgroundFit||'cover';
   }
