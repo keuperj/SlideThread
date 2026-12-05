@@ -58,6 +58,7 @@ function thumbnail(s,i,height){
     else {
       const area=svgNode('foreignObject',{width:w,height:h}),text=node('div');
       Object.assign(text.style,{font:`${e.size||(type==='markdown'?20:type==='python'?16:30)}px/1.2 system-ui`,whiteSpace:'pre-wrap',overflowWrap:'anywhere',color:e.color||'#192f27'});
+      if(fontFiles.has(e.fontFamily))text.style.fontFamily=e.fontFamily;
       text.textContent=type==='slideCounter'?`${i+1} / ${deck.slides.length}`:type==='currentDate'?dateFormatter.format(new Date()):e.content??'';
       if(type==='markdown')text.textContent=text.textContent.replace(/\*\*|__|^#{1,6} /gm,'');
       if(type==='python')text.textContent=outputs.get(e.id)?.text||`Python · ${e.src.split('/').pop()}`;

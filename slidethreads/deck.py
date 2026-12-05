@@ -63,6 +63,8 @@ def validate(deck, root):
                 n = e.get(key)
                 require(type(n) in (int, float) and math.isfinite(n) and (key in ('x','y') or n > 0), 'Invalid geometry')
             kind = e['type']
+            if 'fontFamily' in e:
+                require(kind in ('text','slideCounter','currentDate') and e['fontFamily'] in ('Liberation Sans','Liberation Serif','Liberation Mono'), 'Unsupported object font family')
             if kind == 'line' and 'endpoints' in e:
                 points = e['endpoints']
                 require(isinstance(points,list) and len(points)==2 and all(isinstance(p,list) and len(p)==2 and all(type(v) in (float,int) and 0<=v<=1 for v in p) for p in points), 'Expected two normalized line endpoints')

@@ -69,6 +69,8 @@ All object types accept `opacity` (0–1, default 1), `shadow` (boolean, default
 
 ## Modify and manage
 
+For `text`, `slideCounter`, and `currentDate`, optional `fontFamily` is `Liberation Sans`, `Liberation Serif`, or `Liberation Mono`. Omit it for the original system font. Use `size` for the font size in logical units.
+
 For a free-angle line, set `endpoints` to `[[startX,startY],[endX,endY]]` as fractions (0–1) of its own bounding box. These take precedence over `direction`; omit them to use a preset. Leave space around the stroke and arrowheads inside the box. Stacking order is the order of `elements` from back to front within each layer, not a separate z-index.
 
 - **Revise:** locate the slide and object by ID, not by a possibly duplicated title. Change its `content`, geometry, style, or `src`. Retain other fields. Prefer a takeaway title and one readable visual or evidence block per slide.

@@ -135,6 +135,31 @@ def check_arrangement(page):
         assert page.evaluate('''async pdf=>{const d=new DOMParser().parseFromString(await exportDocument(pdf),'text/html'),items=[...d.querySelectorAll('.item')];return items.at(-2).textContent==='🚀'&&items.filter(el=>el.style.transform==='rotate(75deg)').length===2;}''',pdf)
 
 
+def check_object_keys(page,root):
+    page.get_by_role('button',name='Add text',exact=True).click()
+    props=page.locator('#properties');box=page.locator('#layout .selected');obj=page.locator('#objects')
+    props.get_by_label('Font family').select_option('Liberation Serif');original=obj.input_value()
+    assert page.evaluate('''async()=> (await document.fonts.load('30px "Liberation Serif"')).length===1''')
+    props.get_by_label('content',exact=True).fill('');props.get_by_label('content',exact=True).press_sequentially('dbf+-')
+    assert obj.input_value()==original
+    props.get_by_role('button',name='Duplicate object').click();copy=obj.input_value();assert copy!=original
+    expect(box.locator('.object-view')).to_have_text('dbf+-');expect(props.get_by_label('Font family')).to_have_value('Liberation Serif')
+    box.focus();page.keyboard.press('d');temp=obj.input_value();assert temp not in (copy,original)
+    order=lambda:page.locator('#layout .obj:not(.template-object)').evaluate_all('els=>els.map(e=>e.dataset.id)')
+    assert order()[-3:]==[original,copy,temp];page.keyboard.press('b');assert order()[-3:]==[original,temp,copy]
+    page.keyboard.press('f');assert order()[-3:]==[original,copy,temp]
+    page.keyboard.press('+');expect(props.get_by_label('size',exact=True)).to_have_value('31');page.keyboard.press('-');expect(props.get_by_label('size',exact=True)).to_have_value('30')
+    page.keyboard.press('Delete');assert temp not in order();page.click('#save');expect(page.locator('#status')).to_have_text('Saved')
+    page.click('#reload');expect(page.locator('#status')).to_have_text('Loaded from disk');obj.select_option(copy);expect(props.get_by_label('Font family')).to_have_value('Liberation Serif')
+    html=root/'test-export.html';html.write_text(page.evaluate('exportDocument(false)'))
+    offline=page.context.browser.new_context(offline=True)
+    try:
+        site=offline.new_page();site.goto(html.as_uri());font=site.get_by_text('dbf+-',exact=True).first
+        assert 'Liberation Serif' in font.evaluate('el=>getComputedStyle(el).fontFamily')
+        assert site.evaluate('''async()=> (await document.fonts.load('30px "Liberation Serif"')).length===1''')
+    finally:offline.close()
+
+
 if __name__=='__main__':
     with TemporaryDirectory() as tmp, sync_playwright() as pw:
         root=Path(tmp)/'deck'
@@ -142,5 +167,5 @@ if __name__=='__main__':
         with serve(root) as url:
             browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or pw.chromium.executable_path)
             page=browser.new_page(viewport={'width':1400,'height':900});page.set_default_timeout(5000)
-            page.goto(url); check(page,root); check_canvas_shortcuts(page); check_graphics(page); check_arrangement(page); browser.close()
+            page.goto(url); check(page,root); check_canvas_shortcuts(page); check_graphics(page); check_arrangement(page); check_object_keys(page,root); browser.close()
         print('Inspector browser smoke test passed')

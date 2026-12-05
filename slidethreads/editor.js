@@ -2,6 +2,10 @@
 const $ = id => document.getElementById(id), node = tag => document.createElement(tag);
 const kinds = 'text rectangle ellipse arrow line leftBrace rightBrace emoji image video markdown latex python'.split(' ');
 const templateFields = new Map([['slideCounter','Slide counter'],['currentDate','Current date']]);
+const supportsFont=e=>e.type==='text'||templateFields.has(e.type);
+const fontFiles=new Map(['Sans','Serif','Mono'].map(name=>[`Liberation ${name}`,`fonts/Liberation${name}-Regular.ttf`]));
+const fontFace=(name,url)=>`@font-face{font-family:"${name}";src:url("${url}") format("truetype")}`;
+const fontCSS=node('style');fontCSS.textContent=Array.from(fontFiles,([name,path])=>fontFace(name,'/'+path)).join('\n');document.head.append(fontCSS);
 const dateFormatter = new Intl.DateTimeFormat(undefined,{dateStyle:'medium'});
 const outputs = new Map(), renders = new Map();
 const sources = new Map(), running = new Set();
@@ -40,6 +44,15 @@ function removeSelectedObject(){
   const list=elements(),at=list.findIndex(e=>e.id===selected);
   if(at<0)return;
   list.splice(at,1);selected=null;changed();draw();
+}
+function duplicateObject(e){
+  const list=elements(),i=list.indexOf(e);if(i<0)return;
+  const copy=structuredClone(e);copy.id=uid();copy.x+=12;copy.y+=12;
+  list.splice(i+1,0,copy);selected=copy.id;changed();draw();
+}
+function moveObject(e,to){
+  const list=elements(),i=list.indexOf(e);if(i<0||to<0||to>=list.length||to===i)return;
+  list.splice(i,1);list.splice(to,0,e);changed();draw();
 }
 function selectObject(e) {
   if(selected===e.id)return;
@@ -163,6 +176,7 @@ function paint() {
     const b=node('div'),view=node('div');view.className='object-view';b.dataset.id=e.id;
     b.className='obj'+(selected===e.id&&!presenting()?' selected':'');
     Object.assign(b.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px',fontSize:(e.size||30)+'px',color:e.color||''});
+    if(fontFiles.has(e.fontFamily))b.style.fontFamily=e.fontFamily;
     if(isBrace(e))b.style.transform=`rotate(${e.rotation||0}deg)`;
     layer.append(b);b.append(view);objectView(view,e);
     if(locked){b.classList.add('template-object');b.inert=true;}
@@ -192,7 +206,11 @@ function properties(e) {
   };
   const grid=node('div');grid.className='grid';box.append(grid);['x','y','w','h'].forEach(k=>field(k,grid));
   if('content' in e) field('content'); if('src' in e) field('src');
-  if(e.type==='text'||templateFields.has(e.type))field('size');
+  if(supportsFont(e)){
+    field('size');const label=node('label'),fonts=node('select');label.textContent='Font family';
+    fonts.append(option('','System default'),...Array.from(fontFiles.keys(),name=>option(name,name)));fonts.value=e.fontFamily||'';
+    fonts.onchange=()=>{if(fonts.value)e.fontFamily=fonts.value;else delete e.fontFamily;changed();paint();};label.append(fonts);box.append(label);
+  }
   appearanceControls(box,e);
   layerControls(box,e);
   if(e.type==='python') {
@@ -201,6 +219,7 @@ function properties(e) {
     mode.onchange=()=>{e.presentation=mode.value;changed();};label.append(mode);box.append(label);
     const run=inspectorIcon('run','Run Python');run.onclick=()=>runCell(e);box.append(run);
   }
+  const dup=inspectorIcon('duplicate','Duplicate object');dup.setAttribute('aria-keyshortcuts','D');dup.onclick=()=>duplicateObject(e);box.append(dup);
   const del=inspectorIcon('remove','Remove object');del.onclick=removeSelectedObject;box.append(del);
 }
 function draw(){
@@ -287,11 +306,16 @@ $('present').onclick=()=>present(true);$('exit').onclick=()=>present(false);$('p
 onkeydown=e=>{
   if($('initSplash').open)return;
   if(!presenting()){
-    if(e.key==='Delete' && selected && !e.defaultPrevented && !e.repeat && !e.isComposing &&
-       !e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey && !e.target.isContentEditable &&
-       !e.target.closest?.('input,textarea,dialog,select:not(#objects)') && !$('canvasPalette').matches(':popover-open')){
-      e.preventDefault();removeSelectedObject();
-    }
+    if(!selected||e.defaultPrevented||e.repeat||e.isComposing||e.altKey||e.ctrlKey||e.metaKey||(e.shiftKey&&e.key!=='+')||e.target.isContentEditable||
+       e.target.closest?.('input,textarea,select:not(#objects)')||document.querySelector('dialog[open]')||$('canvasPalette').matches(':popover-open'))return;
+    const list=elements(),obj=list.find(o=>o.id===selected);if(!obj)return;
+    switch(e.key){
+      case 'd':duplicateObject(obj);break;
+      case 'b':case 'f':moveObject(obj,list.indexOf(obj)+(e.key==='b'?-1:1));break;
+      case 'Delete':removeSelectedObject();break;
+      case '+':case '-':if(!supportsFont(obj))return;obj.size=Math.max(1,(obj.size??30)+(e.key==='+'?1:-1));changed();draw();break;
+      default:return;
+    }e.preventDefault();
     return;
   }
   if(e.key==='Escape')return present(false);

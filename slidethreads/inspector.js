@@ -1,5 +1,6 @@
 'use strict';
 const inspectorPaths={
+  duplicate:storyIcons.cloneSlide[1],
   line:'M3 19L21 5',
   leftBrace:'M16 2q-6 0-5 5t-5 5q6 0 5 5t5 5',rightBrace:'M8 2q6 0 5 5t5 5q-6 0-5 5t-5 5',emoji:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 14q5 7 10 0 M8 8h1 M15 8h1',
   front:'M4 3h16 M12 21V7 M6 13l6-6 6 6',back:'M4 21h16 M12 3v14 M6 11l6 6 6-6',up:'M12 20V4 M6 10l6-6 6 6',down:'M12 4v16 M6 14l6 6 6-6',
@@ -22,7 +23,7 @@ function allowedKind(kind){return templateEditing?!['python','pythonFile','video
 function layerControls(box,e){
   const list=elements(),i=list.indexOf(e),last=list.length-1,group=node('fieldset'),legend=node('legend');legend.textContent='Stacking order';group.append(legend);box.append(group);
   for(const [icon,label,to] of [['back','Send to back',0],['down','Move one layer backward',i-1],['up','Move one layer forward',i+1],['front','Bring to front',last]]){
-    const b=inspectorIcon(icon,label);b.disabled=to===i||to<0||to>last;b.onclick=()=>{list.splice(i,1);list.splice(to,0,e);changed();draw();};group.append(b);
+    const b=inspectorIcon(icon,label);b.disabled=to===i||to<0||to>last;b.onclick=()=>moveObject(e,to);group.append(b);
   }
 }
 const emojiChoices=[['⭐','Star'],['💡','Idea'],['✅','Check'],['❌','Cross'],['⚠️','Warning'],['🎯','Target'],['🚀','Rocket'],['📈','Growth'],['🔍','Search'],['📌','Pin'],['❤️','Heart'],['🎉','Celebrate'],['👍','Thumbs up'],['😀','Smile'],['🌍','Globe'],['🔒','Lock'],['🛠️','Tools'],['💬','Chat'],['🔥','Fire'],['⏱️','Timer']];

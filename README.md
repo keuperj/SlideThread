@@ -65,6 +65,10 @@ External agents: start with [AGENTS.md](AGENTS.md) for collaboration and handoff
 
 ## Style an object
 
+Select an object in slide or template edit mode and use **Duplicate object** in the inspector, or press **D**. The copy is selected, offset slightly, and placed one layer above the original. Media and Python objects keep their source-file links. **B** moves the selection back one layer, **F** moves it forward one layer, and **Delete** removes it. These shortcuts do not intercept typing in text, code, or property fields.
+
+For text, slide counters, and date fields, use **Font family** to choose System default, Liberation Sans, Liberation Serif, or Liberation Mono. With the object selected, **+** and **−** (the minus key) change its font size by one logical unit. The Liberation fonts are bundled locally and selected families are embedded in exports; no font service or installation is required.
+
 For rounded rectangles, select the rectangle and set **Appearance → Corner radius**. Set it to **0** for square corners or increase it for softer corners. The curve stops at the largest radius that fits the rectangle.
 
 Use **Stacking order** in the inspector to send an object to the back, bring it to the front, or move it one layer at a time. Use **Selected object** to reach objects hidden behind others. Ordering applies within the current slide or shared template; template objects always sit behind slide objects.

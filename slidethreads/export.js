@@ -60,6 +60,12 @@ async function exportDocument(pdf){
       return fragment.innerHTML;
     })());return rendered.get(key);
   }
+  const usedFonts=new Set([...t.elements||[],...model.slides.flatMap(s=>s.elements)].map(e=>e.fontFamily).filter(name=>fontFiles.has(name)));
+  if(usedFonts.size){
+    const license=await fetch('/fonts/LICENSE.txt');if(!license.ok)throw Error('Cannot embed font license');
+    const notice=make('script',await license.text());notice.type='text/plain';notice.id='font-license';doc.head.append(notice);
+    for(const name of usedFonts)doc.head.append(make('style',fontFace(name,await asset(fontFiles.get(name)))));
+  }
   const today=dateFormatter.format(new Date());
   for(const [i,s] of model.slides.entries()){
     $('exportStatus').textContent=`Preparing slide ${i+1} of ${model.slides.length}…`;
@@ -70,6 +76,7 @@ async function exportDocument(pdf){
       const b=make('div');b.className='item';slide.append(b);
       Object.assign(b.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px',fontSize:(e.size||30)+'px',color:e.color||''});
       appearance(b,e);
+      if(fontFiles.has(e.fontFamily))b.style.fontFamily=e.fontFamily;
       if(isBrace(e))b.style.transform=`rotate(${e.rotation||0}deg)`;
       switch(e.type){
         case 'text':b.textContent=e.content;break;
