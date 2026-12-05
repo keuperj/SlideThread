@@ -109,11 +109,13 @@ function showOutput(box,out) {
   if(out.html)box.append(frame(out.html,true));
 }
 async function runCell(e) {
+  if(e.presentation==='code')return;
   if(!initialized){say('Initialize the deck workspace before running cells.');return;}
   if(running.has(e.id))return;running.add(e.id);
   const src=e.src, session=deck, live=presenting() && e.presentation==='live' ? liveOutputs : null;
   try {
     say('Running Python…');const doc=await sourceFor(src).ready;
+    if(e.presentation==='code')return;
     const out=await api('run',{src,source:doc.text});
     if(deck!==session||e.src!==src)return;
     outputs.set(e.id,out);
@@ -126,19 +128,26 @@ async function runCell(e) {
 }
 function pythonBox(b,e) {
   b.classList.add('python');const out=node('div');out.className='output';
-  const editing=!presenting();
+  const editing=!presenting(),onlyCode=e.presentation==='code';
+  if(onlyCode&&!editing){
+    const pre=node('pre');pre.className='code-listing';b.append(pre);
+    sourceFor(e.src).ready.then(doc=>highlightPython(pre,doc.text)).catch(err=>{pre.textContent=err.message;});return;
+  }
   if(editing || e.presentation==='live') {
     const code=node('textarea'), pane=node('div'), play=node('button');pane.className='code-pane';
+    const pre=node('pre');pre.className='code-highlight';pre.setAttribute('aria-hidden','true');code.wrap='off';
+    code.onscroll=()=>{pre.scrollTop=code.scrollTop;pre.scrollLeft=code.scrollLeft;};
     code.setAttribute('aria-label','Python code: '+e.src);code.spellcheck=false;code.disabled=true;
     play.className='play';play.title='Run Python (Shift+Enter)';play.setAttribute('aria-label',play.title);play.textContent='▶';play.disabled=true;
-    pane.append(code,play);b.append(pane);sourceFor(e.src).ready.then(doc=>{
+    pane.append(pre,code);if(!onlyCode)pane.append(play);b.append(pane);sourceFor(e.src).ready.then(doc=>{
       code.value=doc.text;code.disabled=false;play.disabled=false;code.dataset.src=e.src;
-      code.oninput=()=>{doc.text=code.value;changed();for(const peer of $('canvas').querySelectorAll('textarea[data-src]'))if(peer!==code&&peer.dataset.src===e.src)peer.value=doc.text;};
-      code.onkeydown=ev=>{if(ev.shiftKey&&ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();if(!ev.repeat)runCell(e);}};
+      highlightedInput(code,pre,doc.text);
+      code.oninput=()=>{doc.text=code.value;changed();for(const peer of $('canvas').querySelectorAll('textarea[data-src]'))if(peer.dataset.src===e.src){if(peer!==code)peer.value=doc.text;highlightedInput(peer,peer.previousElementSibling,doc.text);}};
+      code.onkeydown=ev=>{if(ev.shiftKey&&ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();if(!onlyCode&&!ev.repeat)runCell(e);}};
       play.onclick=()=>runCell(e);
     }).catch(err=>{code.placeholder=err.message;say(err.message);});
   }
-  b.append(out);showOutput(out,visibleOutput(e));
+  if(!onlyCode){b.append(out);showOutput(out,visibleOutput(e));}
 }
 function objectView(b,e) {
     appearance(b,e);
@@ -215,9 +224,9 @@ function properties(e) {
   layerControls(box,e);
   if(e.type==='python') {
     const label=node('label'),mode=node('select');label.textContent='During presentation';
-    mode.append(option('output','Output only'),option('live','Show code + Play'));mode.value=e.presentation??'output';
-    mode.onchange=()=>{e.presentation=mode.value;changed();};label.append(mode);box.append(label);
-    const run=inspectorIcon('run','Run Python');run.onclick=()=>runCell(e);box.append(run);
+    mode.append(option('output','Output only'),option('live','Show code + Play'),option('code','Code only (no execution)'));mode.value=e.presentation??'output';
+    mode.onchange=()=>{e.presentation=mode.value;changed();paint();properties(e);};label.append(mode);box.append(label);
+    if(e.presentation!=='code'){const run=inspectorIcon('run','Run Python');run.onclick=()=>runCell(e);box.append(run);}
   }
   const dup=inspectorIcon('duplicate','Duplicate object');dup.setAttribute('aria-keyshortcuts','D');dup.onclick=()=>duplicateObject(e);box.append(dup);
   const del=inspectorIcon('remove','Remove object');del.onclick=removeSelectedObject;box.append(del);

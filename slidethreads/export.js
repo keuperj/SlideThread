@@ -88,7 +88,10 @@ async function exportDocument(pdf){
         }
         case 'markdown':case 'latex':b.append(richFrame(markupDocument(await markup(e),e)));break;
         case 'python':{
-          b.classList.add('cell');if(e.presentation==='live'){const code=make('pre',(await sourceFor(e.src).ready).text);code.className='source';b.append(code);}
+          b.classList.add('cell');if(e.presentation==='live'||e.presentation==='code'){
+            const code=make('pre');code.className='source';highlightPython(code,(await sourceFor(e.src).ready).text);b.append(code);
+            if(e.presentation==='code'){code.style.maxHeight='100%';break;}
+          }
           const out=captured.get(e.id);if(!out){b.append(make('pre','No captured output'));break;}
           if(out.text||out.error)b.append(make('pre',(out.text||'')+(out.error||'')));
           if(out.html)b.append(richFrame(out.html,true));break;

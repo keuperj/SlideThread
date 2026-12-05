@@ -94,7 +94,7 @@ def serve(root, port):
                         file = local_file(root, path[1:], 'assets')
                     elif path in ('/fonts/LiberationSans-Regular.ttf','/fonts/LiberationSerif-Regular.ttf','/fonts/LiberationMono-Regular.ttf','/fonts/LICENSE.txt'):
                         file = HERE / path[1:]
-                    elif path in ('/', '/editor.js', '/templates.js', '/storyboard.js', '/graphics.js', '/inspector.js', '/banner.js', '/export.js', '/annotations.js', '/style.css'):
+                    elif path in ('/', '/editor.js', '/templates.js', '/storyboard.js', '/graphics.js', '/python_highlight.js', '/inspector.js', '/banner.js', '/export.js', '/annotations.js', '/style.css'):
                         file = HERE / ('index.html' if path == '/' else path[1:])
                     else:
                         return self.send({}, status=404)

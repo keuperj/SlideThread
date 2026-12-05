@@ -84,7 +84,7 @@ def validate(deck, root):
                 require(key not in e or isinstance(e[key],str) and re.fullmatch(r'#[0-9a-fA-F]{6}',e[key]), f'Invalid {key}: expected #rrggbb')
             require('shadow' not in e or type(e['shadow']) is bool, 'Invalid shadow flag')
             if kind == 'python':
-                require(e.get('presentation', 'output') in ('output', 'live'), 'Invalid Python presentation mode')
+                require(e.get('presentation', 'output') in ('output', 'live', 'code'), 'Invalid Python presentation mode')
             if kind in ('text', 'markdown', 'latex'):
                 require(isinstance(e.get('content'), str), 'Missing content')
             if kind in ('image', 'video', 'python'):

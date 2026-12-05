@@ -61,7 +61,7 @@ function thumbnail(s,i,height){
       if(fontFiles.has(e.fontFamily))text.style.fontFamily=e.fontFamily;
       text.textContent=type==='slideCounter'?`${i+1} / ${deck.slides.length}`:type==='currentDate'?dateFormatter.format(new Date()):e.content??'';
       if(type==='markdown')text.textContent=text.textContent.replace(/\*\*|__|^#{1,6} /gm,'');
-      if(type==='python')text.textContent=outputs.get(e.id)?.text||`Python · ${e.src.split('/').pop()}`;
+      if(type==='python')text.textContent=(e.presentation==='code'?sources.get(e.src)?.text:outputs.get(e.id)?.text)??`Python · ${e.src.split('/').pop()}`;
       if(type==='video'){text.textContent='▶';Object.assign(text.style,{height:h+'px',display:'grid',placeItems:'center',background:'#243b31',color:'white',fontSize:Math.min(w,h)*.35+'px'});}
       area.append(text);box.append(area);
     }
@@ -75,7 +75,7 @@ function drawStoryboard(){
   const nav=$('slides'),{width,height}=resolution(),masterKey=JSON.stringify(master()),buttons=new Map(Array.from(nav.children,b=>[b.dataset.slide,b]));
   deck.slides.forEach((s,i)=>{
     const b=buttons.get(s.id)||node('button');buttons.delete(s.id);b.dataset.slide=s.id;b.className='thumb';
-    const key=JSON.stringify([s,masterKey,i,deck.slides.length,dateFormatter.format(new Date()),s.elements.filter(e=>e.type==='python').map(e=>outputs.get(e.id)?.text)]);
+    const key=JSON.stringify([s,masterKey,i,deck.slides.length,dateFormatter.format(new Date()),s.elements.filter(e=>e.type==='python').map(e=>e.presentation==='code'?sources.get(e.src)?.text:outputs.get(e.id)?.text)]);
     if(b.previewKey!==key){const number=node('span');number.className='thumb-number';number.textContent=i+1;b.replaceChildren(thumbnail(s,i,layoutWidth*height/width),number);b.previewKey=key;}
     labelButton(b,`Slide ${i+1}: ${s.title}`);b.setAttribute('aria-current',!templateEditing&&i===index?'page':'false');b.onclick=()=>jump(i);
     if(nav.children[i]!==b)nav.insertBefore(b,nav.children[i]||null);

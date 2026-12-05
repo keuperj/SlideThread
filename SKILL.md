@@ -60,7 +60,7 @@ For a **new deck only**, the following can replace the starter `deck.json`. It h
 | `image`, `video` | Deck-relative `src`, e.g. `assets/ridge.svg` or `assets/transect.webm`. Copy the actual media into the deck. |
 | `leftBrace`, `rightBrace` | Resize using `w`, `h`; optional `rotation` in clockwise degrees about the center. `color` sets the brace fill. |
 | `emoji` | Set `symbol` to a Unicode emoji, e.g. `"🚀"`. The icon fits inside `w` × `h` without stretching. |
-| `python` | `src` such as `code/summary.py`; `presentation` is `"output"` (default) or `"live"`. |
+| `python` | `src` such as `code/summary.py`; `presentation` is `"output"` (default), `"live"`, or `"code"` (highlighted source only, no execution or output). |
 | `slideCounter`, `currentDate` | **Template only.** Optional `size` and `color`; omit `content`. Values are computed when displayed. |
 
 All object types accept `opacity` (0–1, default 1), `shadow` (boolean, default false), `shadowColor`, `shadowX` and `shadowY` (−128 to 128), and `shadowBlur` (0–64). Colors from the picker use `#rrggbb`. Markdown and LaTeX use `color` for text. Set `backdrop` on image, video, or Python objects for a colored background; omit it for transparency.

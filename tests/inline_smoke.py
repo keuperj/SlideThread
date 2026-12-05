@@ -101,7 +101,7 @@ def check(page, root):
     expect(page.locator('.output pre')).to_have_text('34')
     for key, slide_number in [('ArrowUp', 1), ('Space', 2), ('ArrowDown', 3), ('ArrowUp', 2)]:
         page.keyboard.press(key)
-        expect(page.locator('#position')).to_have_text(f'Slide {slide_number} of 5')
+        expect(page.locator('#position')).to_have_text(f'Slide {slide_number} of {page.locator("#slides button").count()}')
     page.keyboard.press('Escape')
     code.click()
     page.get_by_label('During presentation').select_option('live')
@@ -148,6 +148,20 @@ def check(page, root):
     page.click('#save')
     expect(page.locator('#status')).to_have_text('Saved')
     assert source.read_text() == draft
+    code.click();page.get_by_label('During presentation').select_option('code')
+    listing='def example(n=42):\n    # literal markup\n    return "<img src=x>"\n'
+    code.fill(listing);code.press('Shift+Enter');expect(code).to_have_value(listing)
+    expect(page.locator('.code-highlight [data-token=keyword]')).to_have_count(2)
+    expect(page.locator('.code-highlight img,.play,.output')).to_have_count(0)
+    expect(page.get_by_role('button',name='Run Python',exact=True)).to_have_count(0)
+    page.click('#save');expect(page.locator('#status')).to_have_text('Saved');assert source.read_text()==listing
+    page.click('#reload');expect(code).to_have_value(listing);page.click('#present')
+    pre=page.locator('.code-listing');expect(pre).to_be_visible();assert pre.text_content()==listing
+    expect(pre.locator('[data-token=number]')).to_have_text('42');expect(page.locator('.play,.code-pane textarea,.output')).to_have_count(0)
+    page.keyboard.press('Shift+Enter');page.keyboard.press('Escape');expect(code).to_have_value(listing)
+    for pdf in (False,True):
+        assert page.evaluate('''async ([pdf,src])=>{const d=new DOMParser().parseFromString(await exportDocument(pdf),'text/html'),p=[...d.querySelectorAll('.cell .source')].find(p=>p.textContent===src);return !!p?.querySelector('[data-token=string]') && p.parentNode.childElementCount===1 && !p.querySelector('img');}''',[pdf,listing])
+    assert len(runs)==2
     page.locator('#slides button').first.click()
     expect(code).to_have_value('print(n+2)')
     file.write_text('# agent')
