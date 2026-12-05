@@ -1,10 +1,13 @@
 """Offline GitHub publishing tests. No account, password or network is needed."""
 import json
+import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.request import urlopen
 
 from slidethreads import github_sync as sync
 from slidethreads.deck import initialize, snapshot
@@ -55,6 +58,38 @@ class GithubSyncTest(unittest.TestCase):
             status=sync.status(self.root);self.assertFalse(status['ready']);self.assertFalse(status['repo'])
         self.git('init',self.root);self.git('-C',self.root,'remote','add','origin','git@github.com:tester/child.git')
         self.assertEqual(sync.binding(self.root)['repo'],'tester/child')
+
+    def test_pull_and_serve(self):
+        # Rewrite the exact GitHub URL to a local bare repo for a real, offline CLI run.
+        env={**os.environ,'GIT_CONFIG_COUNT':'1','GIT_CONFIG_KEY_0':f'url.{self.remote.as_uri()}.insteadOf',
+             'GIT_CONFIG_VALUE_0':'https://github.com/tester/demo.git','PYTHONPATH':str(Path(__file__).resolve().parents[1])}
+        cli=[sys.executable,'-m','slidethreads','serve','--github','tester/demo']
+        dest=self.dir/'demo'
+        def rejected(*args):
+            p=subprocess.run([*cli,*args],cwd=self.dir,env=env,capture_output=True,text=True,timeout=10)
+            self.assertNotEqual(p.returncode,0);return p.stderr
+        self.assertIn('deck.json',rejected());self.assertFalse(dest.exists())
+        self.assertIn('empty or new folder',rejected(str(self.work)))
+        self.write_remote('deck.json',(self.root/'deck.json').read_text())
+        (self.work/'code').mkdir();self.write_remote('code/demo.py','raise Exception("Do not execute")')
+        server=subprocess.Popen([*cli,'--port','0'],cwd=self.dir,env=env,stdout=subprocess.PIPE,text=True)
+        try:
+            addr=server.stdout.readline().strip().split()[-1]
+            with urlopen(addr+'/api/deck',timeout=5) as response:
+                self.assertEqual(json.load(response)['deck']['title'],self.root.name)
+        finally:
+            server.terminate();server.wait(timeout=5);server.stdout.close()
+        self.assertFalse((dest/'README.md').exists());self.assertFalse((dest/'.venv').exists())
+        self.assertEqual(sync.binding(dest)['branch'],'main')
+        with patch.dict(os.environ,env):
+            self.write_remote('code/demo.py','print(2)');sync.pull(dest,'tester/demo')
+            self.assertEqual((dest/'code/demo.py').read_text(),'print(2)')
+            (dest/'code/demo.py').write_text('my local edit')
+            self.assertIn('Local deck files have changed',rejected());self.assertEqual((dest/'code/demo.py').read_text(),'my local edit')
+            self.write_remote('deck.json','invalid');self.assertIn('Could not open GitHub deck',rejected())
+            self.assertEqual(snapshot(dest)['deck']['title'],self.root.name)
+        self.assertEqual(sync.github_source('https://github.com/tester/demo.git'),'tester/demo')
+        with self.assertRaises(ValueError):sync.github_source('https://example.org/tester/demo')
 
 
 if __name__=='__main__':unittest.main()

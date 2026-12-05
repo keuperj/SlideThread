@@ -12,6 +12,18 @@ python3 -m slidethreads serve examples/field-notes
 
 Open the loopback address printed in the terminal. Click **▶** in the lower-right corner of the first Python code box, then run the cell on slide 2. Hover a bar to see its observation. In **Present** mode, press **↓**, **→**, or **Space** for the next slide, **↑** or **←** for the previous slide, and **Escape** to return to the editor.
 
+### Open a deck from GitHub at startup
+
+```sh
+python3 -m slidethreads serve --github OWNER/REPO
+# Or specify a local destination and port:
+python3 -m slidethreads serve ./my-talk --github https://github.com/OWNER/REPO --port 9000
+```
+
+Open the localhost address printed by the server. The first command uses `./REPO` by default. The repository’s default branch must contain `deck.json` at its root. Only deck files are imported; opening a deck does not install dependencies or execute its Python. Public decks require Git; for a private deck, sign in with `gh auth login --hostname github.com --web` first. SlideThreads does not request or save a password.
+
+Run the same command again to fetch updates. It refuses to overwrite a different deck or locally modified deck files. To keep editing without fetching, use `python3 -m slidethreads serve ./my-talk` with your local folder instead. The editor’s **Sync to GitHub** action can publish saved edits back to the linked repository.
+
 ## Edit on the slide
 
 **Object palette.** Click an icon in the right panel’s **Add object** box to insert that object. Hover for its name. **New Python cell** creates an independent source file on save; **Add Python from file** (the folder icon) lists existing `.py` files in this deck’s `code/` directory, including subfolders. Choose a file and click the checkmark to link it without executing it. Cells linked to the same file share source edits. Template mode shows only template-compatible objects.

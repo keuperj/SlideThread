@@ -60,7 +60,7 @@
           "y": 236,
           "w": 800,
           "h": 100,
-          "content": "**Start here.** Select the Python cell and run it. Then open the next slide to visualize the same observations."
+          "content": "**Start here.** Select the Python cell and run it. Then open the next slide to visualize the same observations. add text"
         },
         {
           "id": "setup",

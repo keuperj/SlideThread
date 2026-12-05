@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from .deck import atomic, encode, require, revision
+from .deck import atomic, encode, require, revision, snapshot
 
 STATE = '.slidethreads-github.json'
 REPO = r'[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9_.-]{1,100}'
@@ -50,6 +50,61 @@ def included(name):
             (len(parts)>1 and parts[0] in ('assets','code') and
              all(p and not p.startswith('.') and p!='__pycache__' for p in parts) and
              (parts[0]=='assets' or name.endswith('.py'))))
+
+
+def github_source(value):
+    if value.startswith('https://github.com/'):
+        value=value.removeprefix('https://github.com/').rstrip('/').removesuffix('.git')
+    return repo_name(value)
+
+
+def pull(root, repo):
+    """Materialize just the deck, never checking out hooks, links or a remote environment."""
+    repo=repo_name(repo)
+    require(shutil.which('git'), 'Install Git to open a deck from GitHub.')
+    require(not root.is_symlink() and (not root.exists() or root.is_dir()), 'Choose a local directory for the deck.')
+    old={}
+    if root.exists() and any(root.iterdir()):
+        state=binding(root)
+        require(state.get('repo','').lower()==repo.lower() and 'blobs' in state,
+                'Destination is not a matching linked deck. Choose an empty or new folder.')
+        old=state['blobs']
+    with tempfile.TemporaryDirectory() as tmp:
+        temp=Path(tmp);db=temp/'objects';stage=temp/'deck';stage.mkdir()
+        git=['git','-c','core.hooksPath=/dev/null']
+        if shutil.which('gh'):
+            git+=['-c','credential.helper=','-c','credential.helper=!gh auth git-credential']
+        command([*git,'clone','--bare','--depth=1','--single-branch','--no-tags',
+                 f'https://github.com/{repo}.git',str(db)],cwd=temp,
+                error='Could not fetch the GitHub repository. Check the name, network and access; for private decks use gh auth login --hostname github.com --web.')
+        def read(*args,data=None):
+            return command([*git,*args],cwd=db,data=data,error='Could not read the repository default branch. Is it empty?')
+        branch=read('symbolic-ref','--short','HEAD').decode().strip()
+        blobs={}
+        for row in read('ls-tree','-r','-z','HEAD').split(b'\0'):
+            if not row:continue
+            meta,raw=row.split(b'\t',1);name=os.fsdecode(raw);mode,kind,oid=meta.decode().split()
+            if not included(name) or kind!='blob' or mode not in ('100644','100755'):continue
+            path=stage/name;path.parent.mkdir(parents=True,exist_ok=True)
+            path.write_bytes(read('cat-file','blob',oid));blobs[name]=oid
+        require('deck.json' in blobs,'No regular deck.json at the root of the default branch.')
+        snapshot(stage)
+        # Check the whole destination before changing a single file, including additions/deletions.
+        local={name:read('hash-object','--stdin',data=p.read_bytes()).decode().strip() for name,p in files(root).items()}
+        require(local==old,'Local deck files have changed. Publish or back up your edits, or choose another folder.')
+        for name in set(blobs)|set(old)|{'assets','code',STATE}:
+            path=root/name
+            require(path.resolve()==path and (not path.exists() or (path.is_dir() if name in ('assets','code') else path.is_file())),
+                    f'Local path conflict at {name}. Choose another folder.')
+            for parent in path.parents:
+                if parent==root:break
+                require(not parent.exists() or parent.is_dir(),f'Local path conflict at {name}.')
+        for folder in ('assets','code'):(root/folder).mkdir(parents=True,exist_ok=True)
+        for name,oid in blobs.items():
+            if old.get(name)!=oid:
+                path=root/name;path.parent.mkdir(parents=True,exist_ok=True);atomic(path,(stage/name).read_bytes())
+        for name in old.keys()-blobs.keys():(root/name).unlink()
+        atomic(root/STATE,encode({'repo':repo,'branch':branch,'blobs':blobs}))
 
 
 def tree_blobs(raw):

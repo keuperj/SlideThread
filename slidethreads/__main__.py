@@ -151,10 +151,22 @@ def serve(root, port):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('action', choices=['init','serve','check'])
-    parser.add_argument('folder', type=Path)
+    parser.add_argument('folder', type=Path, nargs='?', help='Local deck directory (defaults to the repository name with --github)')
+    parser.add_argument('--github', metavar='OWNER/REPO', help='Fetch a GitHub deck from its default branch before serving it; also accepts an HTTPS repository URL')
     parser.add_argument('--port', type=int, default=8765)
-    args = parser.parse_args()
-    root = args.folder.resolve()
+    args = parser.parse_intermixed_args()
+    if args.github is not None:
+        if args.action!='serve':parser.error('--github is only available with serve')
+        try:
+            repo=github_sync.github_source(args.github)
+            folder=args.folder or Path(repo.split('/')[1])
+            if folder.is_symlink():parser.error('Choose a local directory, not a symlink.')
+            root=folder.resolve();github_sync.pull(root,repo)
+        except (ValueError,OSError,subprocess.TimeoutExpired,AttributeError,TypeError) as exc:
+            parser.exit(1,f'Could not open GitHub deck: {exc}\n')
+    else:
+        if args.folder is None:parser.error('folder is required without --github')
+        root=args.folder.resolve()
     if args.action == 'init':
         initialize(root)
     elif args.action == 'serve':
