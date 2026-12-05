@@ -160,6 +160,11 @@ if __name__ == '__main__':
     with TemporaryDirectory() as tmp, sync_playwright() as pw:
         root = Path(tmp)/'deck'
         shutil.copytree('examples/field-notes', root, ignore=shutil.ignore_patterns('.venv', '__pycache__'))
+        layout = root/'deck.json'
+        fixture = json.loads(layout.read_text())
+        fixture['template'] = {'elements':[{'id':'master-footer','type':'text','content':'Footer',
+                                            'x':60,'y':490,'w':500,'h':40,'size':20}]}
+        layout.write_text(json.dumps(fixture))
         server = subprocess.Popen([sys.executable, '-m', 'slidethreads', 'serve', str(root), '--port', '0'], stdout=subprocess.PIPE, text=True)
         try:
             browser = pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or pw.chromium.executable_path)

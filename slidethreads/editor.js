@@ -170,19 +170,15 @@ function properties(e) {
     const label=node('label'),mode=node('select');label.textContent='During presentation';
     mode.append(option('output','Output only'),option('live','Show code + Play'));mode.value=e.presentation??'output';
     mode.onchange=()=>{e.presentation=mode.value;changed();};label.append(mode);box.append(label);
-    const run=node('button');run.textContent='Run Python';run.onclick=()=>runCell(e);box.append(run);
+    const run=inspectorIcon('run','Run Python');run.onclick=()=>runCell(e);box.append(run);
   }
-  const del=node('button');del.textContent='Remove object';del.onclick=()=>{elements().splice(elements().indexOf(e),1);selected=null;changed();draw();};box.append(del);
+  const del=inspectorIcon('remove','Remove object');del.onclick=()=>{elements().splice(elements().indexOf(e),1);selected=null;changed();draw();};box.append(del);
 }
 function draw(){
   $('title').value=deck.title;$('slideTitle').value=slide().title;drawStoryboard();
   $('templateSettings').hidden=!templateEditing;$('slideSettings').hidden=templateEditing;
   $('editTemplate').setAttribute('aria-pressed',templateEditing);
-  for(const opt of $('kind').options){
-    opt.hidden=!templateEditing&&templateFields.has(opt.value);
-    opt.disabled=opt.hidden||(templateEditing&&['python','video'].includes(opt.value));
-  }
-  if($('kind').selectedOptions[0]?.disabled)$('kind').value='text';
+  updatePalette();
   if(templateEditing){const t=master(),src=t.backgroundImage||'';
     drawTemplateControls();
     $('bgImage').replaceChildren(option('','None'),...Array.from(new Set([...images,...(src?[src]:[])]),s=>option(s,s)));
@@ -201,7 +197,7 @@ $('reload').onclick=load;$('save').onclick=async()=>{
     if(at===change)dirty=false;say(dirty?'Unsaved edits':'Saved');
   }catch(err){say(err.message);}finally{$('save').disabled=false;}
 };
-$('objects').onchange=e=>{selected=e.target.value;draw();}; $('kind').append(...kinds.map(k=>option(k,k)),...Array.from(templateFields,([k,label])=>option(k,label)));
+$('objects').onchange=e=>{selected=e.target.value;draw();};
 $('editTemplate').onclick=async()=>{
   if(templateEditing)return jump(index);
   templateEditing=true;selected=null;draw();
@@ -211,18 +207,18 @@ for(const [id,key] of [['bgColor','backgroundColor'],['bgImage','backgroundImage
   $(id).oninput=()=>{const t=deck.template??={};if($(id).value)t[key]=$(id).value;else delete t[key];changed();paint();};
 }
 $('title').oninput=e=>{deck.title=e.target.value;changed();};$('slideTitle').oninput=e=>{slide().title=e.target.value;changed();};
-initStoryboard();
+initStoryboard();initInspector();
 $('removeSlide').onclick=()=>{if(deck.slides.length>1&&confirm('Remove this slide?')){deck.slides.splice(index,1);changed();jump(index);}};
-$('add').onclick=()=>{
-  const type=$('kind').value,e={id:uid(),type,x:80,y:80,w:400,h:120};
+function addObject(type,src){
+  const e={id:uid(),type,x:80,y:80,w:400,h:120};
   if(templateFields.has(type)){
     const {width,height}=resolution();
     Object.assign(e,{x:type==='slideCounter'?800:60,y:Math.max(0,Math.floor(layoutWidth*height/width)-40),w:type==='slideCounter'?120:300,h:32,size:18});
   }
   if(['text','markdown','latex'].includes(type))e.content={text:'Your text',markdown:'**Markdown**',latex:'a^2+b^2=c^2'}[type];
-  if(['image','video','python'].includes(type))e.src={image:'assets/image.png',video:'assets/video.mp4',python:`code/cell-${e.id}.py`}[type];
+  if(['image','video','python'].includes(type))e.src=src??{image:'assets/image.png',video:'assets/video.mp4',python:`code/cell-${e.id}.py`}[type];
   if(templateEditing)(deck.template??={}).elements??=[];elements().push(e);selected=e.id;changed();draw();
-};
+}
 function present(on){if(on){liveOutputs=new Map();if(templateEditing){templateEditing=false;selected=null;}}document.body.classList.toggle('present',on);draw();}
 $('present').onclick=()=>present(true);$('exit').onclick=()=>present(false);$('prev').onclick=()=>jump(index-1);$('next').onclick=()=>jump(index+1);
 onkeydown=e=>{

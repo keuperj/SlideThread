@@ -29,6 +29,7 @@ def check(page, tmp):
     shutil.copytree(REPO/'examples/field-notes', source, ignore=shutil.ignore_patterns('.venv', '__pycache__'))
     subprocess.run([sys.executable, '-m', 'slidethreads', 'init', str(target)], cwd=REPO, check=True)
     doc = json.loads((source/'deck.json').read_text())
+    doc['template'] = {'backgroundImage':'assets/field-paper.svg','elements':[]}
     doc['template']['elements'].append({'id':'logo', 'type':'image', 'x':10,'y':10,'w':60,'h':40,'src':'assets/ridge.svg'})
     (source/'deck.json').write_text(json.dumps(doc))
     package = tmp/'portable.sttemplate.json'
@@ -38,8 +39,7 @@ def check(page, tmp):
         expect(page.locator('#canvas')).to_have_css('width', '1920px')
         page.select_option('#resolution', '768x1024')
         for label in ('Slide counter', 'Current date'):
-            page.select_option('#kind', label=label)
-            page.click('#add')
+            page.get_by_role('button',name='Add '+label.lower(),exact=True).click()
         expect(page.locator('#layout').get_by_text('1 / 5', exact=True)).to_be_visible()
         with page.expect_download() as downloading:
             page.click('#exportTemplate')

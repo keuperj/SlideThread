@@ -2,47 +2,29 @@
   "version": 1,
   "title": "Field notes",
   "template": {
-    "backgroundColor": "#f8faf4",
-    "backgroundImage": "assets/field-paper.svg",
-    "backgroundFit": "cover",
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "backgroundColor": "#fffaf0",
     "elements": [
       {
-        "id": "master-rule",
         "type": "rectangle",
-        "x": 60,
-        "y": 502,
-        "w": 840,
-        "h": 2,
-        "color": "#9bb5a0"
+        "x": 0,
+        "y": 0,
+        "w": 21.119999999999997,
+        "h": 540,
+        "color": "#b65532",
+        "id": "0e6fe2ef-a716-49ad-939d-14b9925e3ab2"
       },
       {
-        "id": "master-footer",
-        "type": "text",
-        "x": 60,
-        "y": 509,
-        "w": 840,
-        "h": 24,
-        "size": 13,
-        "color": "#496451",
-        "content": "FIELD NOTES     /     OBSERVATION WORKBOOK"
-      },
-      {
-        "id": "49304f32-5d66-40b2-81b9-25bbe7c8fbb7",
-        "type": "slideCounter",
-        "x": 860,
-        "y": 509,
-        "w": 120,
-        "h": 32,
-        "size": 18
-      },
-      {
-        "id": "52e96479-cfb7-4b7a-8eeb-a045a755faea",
-        "type": "currentDate",
-        "x": 429,
-        "y": 508,
-        "w": 121,
-        "h": 23,
-        "size": 15
+        "type": "rectangle",
+        "x": 48,
+        "y": 507.59999999999997,
+        "w": 864,
+        "h": 2.7,
+        "color": "#ba9c74",
+        "id": "5acbf71f-4024-47e8-ad14-c63ba4d825f4"
       }
     ]
   },

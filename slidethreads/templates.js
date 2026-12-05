@@ -18,7 +18,7 @@ function drawTemplateControls(){
   const logicalHeight=layoutWidth*height/width;
   $('presets').replaceChildren();
   for(const {name,paper,bands} of presets){
-    const b=node('button');b.title=`Apply ${name} template`;
+    const b=node('button');b.title=`Apply ${name} template`;b.setAttribute('aria-label',name);
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox',`0 0 ${layoutWidth} ${logicalHeight}`);svg.setAttribute('aria-hidden','true');
     const objects=bands.map(([x,y,w,h,color])=>({type:'rectangle',x:x*layoutWidth,y:y*logicalHeight,w:w*layoutWidth,h:h*logicalHeight,color}));
@@ -27,7 +27,7 @@ function drawTemplateControls(){
       for(const [key,val] of Object.entries({x:shape.x,y:shape.y,width:shape.w,height:shape.h,fill:shape.color}))rect.setAttribute(key,val);
       svg.append(rect);
     }
-    b.append(svg,name);b.onclick=()=>replaceMaster({resolution:{width,height},backgroundColor:paper,elements:objects.map(e=>({...e,id:uid()}))});
+    b.append(svg);b.onclick=()=>replaceMaster({resolution:{width,height},backgroundColor:paper,elements:objects.map(e=>({...e,id:uid()}))});
     $('presets').append(b);
   }
 }
