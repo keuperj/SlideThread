@@ -56,6 +56,8 @@ python3 -m slidethreads serve my-talk
 
 ## Authoring with an agent
 
+External agents: start with [AGENTS.md](AGENTS.md) for collaboration and handoff rules. Use [SKILL.md](SKILL.md) for a complete example deck, an object reference, and recipes for editing, cloning, validating, and sharing slides.
+
 1. Save pending browser edits. Ask your filesystem-capable agent to edit `deck.json`, place media in `assets/`, and write cells in `code/`. For example: “Add a summary slide to field-notes that computes the mean from `samples`.”
 2. Keep `version: 1`, a string `title`, and an ordered `slides` array. Every slide has a unique `id`, `title`, and ordered `elements`. Every element has a unique `id`, `type`, and numeric `x`, `y`, `w`, `h` in logical layout units. The canvas is always 960 logical units wide; height is `960 × pixelHeight / pixelWidth` (540 at 16:9), so existing decks keep their proportions. Later elements paint on top. See the example deck for working layouts.
 3. Use `content` for text, Markdown, or delimiter-free LaTeX math. Use `src` for images, videos, and Python. Shapes are `rectangle`, `ellipse`, and `arrow`; `color` sets shape fill or text color, and `size` sets text size. Media must be in a browser-supported format.
