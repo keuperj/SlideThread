@@ -10,6 +10,47 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import expect, sync_playwright
 
 
+def check_template(page, root):
+    slides = page.locator('#slides button')
+    slides.nth(3).click()
+    page.click('#present')
+    image = page.locator('[data-id=ridge-image] img')
+    expect(image).to_have_js_property('naturalWidth', 400)
+    video = page.locator('video')
+    video.evaluate('v => v.play()')
+    page.wait_for_function("document.querySelector('video').currentTime > 0.1")
+    page.keyboard.press('Escape')
+    slides.first.click()
+    page.click('#editTemplate')
+    page.select_option('#bgImage', 'assets/ridge.svg')
+    page.select_option('#bgFit', 'contain')
+    page.fill('#bgColor', '#aabbcc')
+    footer = page.locator('[data-id=master-footer]')
+    footer.dblclick()
+    footer.locator('textarea').fill('Shared footer')
+    footer.locator('textarea').press('Shift+Enter')
+    page.click('#editTemplate')
+    page.click('#addSlide')
+    expect(footer).to_have_text('Shared footer')
+    assert footer.evaluate('el => el.inert')
+    page.click('#present')
+    expect(page.locator('#canvas')).to_have_css('background-size', 'contain')
+    assert 'ridge.svg' in page.locator('#canvas').evaluate('el => el.style.backgroundImage')
+    page.keyboard.press('Escape')
+    page.once('dialog', lambda d: d.accept())
+    page.click('#removeSlide')
+    page.click('#save')
+    expect(page.locator('#status')).to_have_text('Saved')
+    assert json.loads((root/'deck.json').read_text())['template']['backgroundColor'] == '#aabbcc'
+    page.click('#reload')
+    expect(page.locator('#status')).to_have_text('Loaded from disk')
+    expect(footer).to_have_text('Shared footer')
+    page.click('#editTemplate')
+    page.select_option('#bgImage', '')
+    expect(page.locator('#canvas')).to_have_css('background-image', 'none')
+    slides.first.click()
+
+
 def check(page, root):
     code = page.locator('.code-pane textarea')
     file = root / 'code/prepare.py'
@@ -114,6 +155,7 @@ if __name__ == '__main__':
             page = browser.new_page(viewport={'width':1400, 'height':900})
             page.set_default_timeout(5000)
             page.goto(server.stdout.readline().strip().split()[-1])
+            check_template(page, root)
             check(page, root)
             browser.close()
             print('Inline editing smoke test passed')

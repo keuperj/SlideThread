@@ -26,9 +26,17 @@ def validate(deck, root):
     require(deck.get('version') == 1 and isinstance(deck.get('title'), str), 'Expected version 1 and title')
     require(isinstance(deck.get('slides'), list) and deck['slides'], 'At least one slide required')
     ids = set()
-    for slide in deck['slides']:
+    template = deck.get('template', {})
+    require(isinstance(template, dict), 'Invalid template')
+    color = template.get('backgroundColor', '#ffffff')
+    require(isinstance(color, str) and re.fullmatch(r'#[0-9a-fA-F]{6}', color), 'Expected #rrggbb background color')
+    require(template.get('backgroundFit', 'cover') in ('cover', 'contain'), 'Invalid background fit')
+    if 'backgroundImage' in template:
+        local_file(root, template['backgroundImage'], 'assets')
+    master = {'title':'Template', 'elements':template.get('elements', [])}
+    for slide in [master, *deck['slides']]:
         require(isinstance(slide.get('title'), str) and isinstance(slide.get('elements'), list), 'Invalid slide')
-        for item in [slide, *slide['elements']]:
+        for item in (slide['elements'] if slide is master else [slide, *slide['elements']]):
             key = item.get('id')
             require(isinstance(key, str) and re.fullmatch(r'[\w-]+', key) and key not in ids, 'IDs must be unique')
             ids.add(key)
@@ -38,6 +46,7 @@ def validate(deck, root):
                 n = e.get(key)
                 require(type(n) in (int, float) and math.isfinite(n) and (key in ('x','y') or n > 0), 'Invalid geometry')
             kind = e['type']
+            require(slide is not master or kind not in ('python', 'video'), 'Use static objects in the template')
             if kind == 'python':
                 require(e.get('presentation', 'output') in ('output', 'live'), 'Invalid Python presentation mode')
             if kind in ('text', 'markdown', 'latex'):

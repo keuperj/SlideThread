@@ -14,6 +14,12 @@ Open the loopback address printed in the terminal. Click **▶** in the lower-ri
 
 ## Edit on the slide
 
+**Edit template** opens the shared layer behind every slide. Set a background color, select an image from the deck’s `assets/` folder, and choose **Fill (crop)** or **Fit (no crop)**. Select **None** to remove the image. To use your own image, copy it into `assets/` and reopen the template picker. Add and position static objects here just as on a slide—for example a logo, footer, or rule. Click **Back to slide** to resume normal editing and **Save** to persist changes. New slides inherit the template without copying its objects.
+
+For agents, the optional top-level `template` object accepts `backgroundColor` (`#rrggbb`), `backgroundImage` (an `assets/` path), `backgroundFit` (`cover` or `contain`), and `elements` (the usual layout objects, excluding Python and video). Template and slide IDs share one namespace. Decks without a template retain the plain white canvas.
+
+The five-slide **Field notes** demo includes text and Markdown, LaTeX, a Python-generated interactive chart, a rectangle/ellipse/arrow diagram, a still image and playable video, and an editable live Python calculation. Its dotted background and footer belong to the shared template. All media are bundled locally.
+
 - Double-click text, Markdown, or LaTeX to edit its source. Press **Shift+Enter** to render it in place; plain Enter still inserts a newline. The same shortcut applies a shape or arrow’s fill and an image or video’s `assets/` path. Clicking away still previews your edits.
 - Select any object and drag its move or resize handle to adjust its layout. The inspector remains available for precise coordinates.
 - Type directly in a Python box. **Shift+Enter** and **▶** both run the visible code in the shared workspace. Running does not write files. **Save** persists layout and code drafts; it checks edited Python files for external changes first.

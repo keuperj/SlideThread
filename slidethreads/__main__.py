@@ -64,6 +64,11 @@ def serve(root, port):
                 if not post:
                     if path == '/api/deck':
                         return self.send(snapshot(root))
+                    if path == '/api/images':
+                        assets = root / 'assets'
+                        return self.send(sorted(p.relative_to(root).as_posix() for p in assets.rglob('*')
+                                                if p.resolve().is_relative_to(assets) and p.is_file()
+                                                and p.suffix.lower() in ('.png','.jpg','.jpeg','.gif','.webp','.svg','.avif','.bmp','.ico')))
                     if path.startswith('/assets/'):
                         file = local_file(root, path[1:], 'assets')
                     elif path in ('/', '/editor.js', '/style.css'):

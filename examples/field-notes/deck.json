@@ -1,6 +1,15 @@
 {
   "version": 1,
   "title": "Field notes",
+  "template": {
+    "backgroundColor": "#f8faf4",
+    "backgroundImage": "assets/field-paper.svg",
+    "backgroundFit": "cover",
+    "elements": [
+      {"id":"master-rule","type":"rectangle","x":60,"y":502,"w":840,"h":2,"color":"#9bb5a0"},
+      {"id":"master-footer","type":"text","x":60,"y":509,"w":840,"h":24,"size":13,"color":"#496451","content":"FIELD NOTES     /     OBSERVATION WORKBOOK"}
+    ]
+  },
   "slides": [
     {"id":"opening","title":"Observations","elements":[
       {"id":"stripe","type":"rectangle","x":0,"y":0,"w":18,"h":540,"color":"#458968"},
@@ -13,6 +22,27 @@
       {"id":"caption","type":"text","x":60,"y":50,"w":800,"h":90,"size":54,"content":"Five observations"},
       {"id":"formula","type":"latex","x":60,"y":155,"w":840,"h":80,"content":"\\bar{x}=\\frac{1}{n}\\sum_{i=1}^{n} x_i"},
       {"id":"chart","type":"python","x":100,"y":250,"w":760,"h":230,"src":"code/figure.py"}
+    ]},
+    {"id":"diagram","title":"From sample to finding","elements":[
+      {"id":"diagram-title","type":"text","x":60,"y":50,"w":840,"h":90,"size":48,"content":"From sample to finding"},
+      {"id":"sample-node","type":"ellipse","x":90,"y":180,"w":220,"h":140,"color":"#c4ddba"},
+      {"id":"sample-label","type":"text","x":143,"y":230,"w":145,"h":48,"size":32,"content":"Sample"},
+      {"id":"process-arrow","type":"arrow","x":355,"y":212,"w":190,"h":76,"color":"#498669"},
+      {"id":"finding-node","type":"rectangle","x":596,"y":180,"w":260,"h":140,"color":"#d5e8e4"},
+      {"id":"finding-label","type":"text","x":668,"y":230,"w":165,"h":48,"size":32,"content":"Finding"},
+      {"id":"diagram-note","type":"markdown","x":60,"y":383,"w":830,"h":100,"content":"**Diagram anatomy:** the ellipse marks an observation, the arrow shows its direction of travel, and the rectangle holds the result."}
+    ]},
+    {"id":"media","title":"Still and moving images","elements":[
+      {"id":"media-title","type":"text","x":60,"y":50,"w":880,"h":85,"size":48,"content":"Read the ridge line"},
+      {"id":"ridge-image","type":"image","x":60,"y":145,"w":402,"h":240,"src":"assets/ridge.svg"},
+      {"id":"ridge-video","type":"video","x":498,"y":145,"w":402,"h":240,"src":"assets/transect.webm"},
+      {"id":"image-note","type":"text","x":60,"y":395,"w":390,"h":85,"size":21,"content":"Still image · The survey route crosses the valley."},
+      {"id":"video-note","type":"text","x":498,"y":395,"w":402,"h":85,"size":21,"content":"Video · Press Play in presentation mode to follow the survey marker."}
+    ]},
+    {"id":"live-demo","title":"Try a live calculation","elements":[
+      {"id":"live-title","type":"text","x":60,"y":50,"w":840,"h":75,"size":48,"content":"Which samples meet the cutoff?"},
+      {"id":"live-guide","type":"markdown","x":60,"y":145,"w":830,"h":80,"content":"**Live Python:** change the cutoff, then press ▶ to count the qualifying observations. Nothing runs just by entering the slide."},
+      {"id":"live-count","type":"python","x":60,"y":240,"w":840,"h":220,"src":"code/cutoff.py","presentation":"live"}
     ]}
   ]
 }
