@@ -55,10 +55,13 @@ For a **new deck only**, the following can replace the starter `deck.json`. It h
 | `text` | Plain string `content`; optional numeric `size` and text `color`. |
 | `markdown` | Markdown string in `content`; give the rendered block enough height. |
 | `latex` | A math expression in `content`, without delimiters. Escape backslashes in JSON: `"content":"\\frac{a}{b}"`. |
-| `rectangle`, `ellipse`, `arrow` | Optional fill `color`. Add a separate text object after the shape for a label. |
+| `rectangle`, `ellipse`, `arrow` | Optional fill `color`, `borderWidth` (0–64, default 0), `borderColor`, `borderStyle` (`solid`, `dashed`, `dotted`). Add a separate text object for a label. |
+| `line` | Stroke `color`, `strokeWidth` (1–64, default 3), `lineStyle` (`solid`, `dashed`, `dotted`), `direction` (`horizontal`, `vertical`, `up`, `down`), and `heads` (`none`, `start`, `end`, `both`). Diagonals span the bounding box; their start is on the left. |
 | `image`, `video` | Deck-relative `src`, e.g. `assets/ridge.svg` or `assets/transect.webm`. Copy the actual media into the deck. |
 | `python` | `src` such as `code/summary.py`; `presentation` is `"output"` (default) or `"live"`. |
 | `slideCounter`, `currentDate` | **Template only.** Optional `size` and `color`; omit `content`. Values are computed when displayed. |
+
+All object types accept `opacity` (0–1, default 1), `shadow` (boolean, default false), `shadowColor`, `shadowX` and `shadowY` (−128 to 128), and `shadowBlur` (0–64). Colors from the picker use `#rrggbb`. Markdown and LaTeX use `color` for text. Set `backdrop` on image, video, or Python objects for a colored background; omit it for transparency.
 
 `template` is optional and paints behind every slide. Put repeated logos, rules, and footers in `template.elements` rather than copying them per slide. It accepts all static object types, not `python` or `video`. Set `backgroundColor` to `#rrggbb`, `backgroundImage` to an `assets/` path, and `backgroundFit` to `cover` or `contain`. Set `resolution` with integer `width` and `height` (160–8192 each); the default is 1920 × 1080. Changing aspect ratio does not reflow content. To transfer a template with its images, use **Edit template → Export / Import**; a `.sttemplate.json` package is not a deck.
 

@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id), node = tag => document.createElement(tag);
-const kinds = 'text rectangle ellipse arrow image video markdown latex python'.split(' ');
+const kinds = 'text rectangle ellipse arrow line image video markdown latex python'.split(' ');
 const templateFields = new Map([['slideCounter','Slide counter'],['currentDate','Current date']]);
 const dateFormatter = new Intl.DateTimeFormat(undefined,{dateStyle:'medium'});
 const outputs = new Map(), renders = new Map();
@@ -57,6 +57,7 @@ function handle(b,e,resize) {
       const value=(start,delta)=>Math.max(resize?1:-Infinity,Math.round(start+delta/scale));
       e[a]=value(startA,p.clientX-ev.clientX); e[z]=value(startZ,p.clientY-ev.clientY);
       b.style[resize?'width':'left']=e[a]+'px'; b.style[resize?'height':'top']=e[z]+'px';
+      if(resize&&isGraphic(e))b.querySelector('.object-view').replaceChildren(graphic(e));
       properties(e);changed();
     };
     h.onlostpointercapture=()=>{h.onpointermove=null;};
@@ -107,21 +108,19 @@ function pythonBox(b,e) {
   b.append(out);showOutput(out,visibleOutput(e));
 }
 function objectView(b,e) {
+    appearance(b,e);
     if(e.type==='text') b.textContent=e.content;
     else if(e.type==='slideCounter') b.textContent=`${index+1} / ${deck.slides.length}`;
     else if(e.type==='currentDate') {b.dataset.currentDate='';b.textContent=dateFormatter.format(new Date());}
-    else if(['rectangle','ellipse','arrow'].includes(e.type)) {
-      b.style.background=e.color||'#65a484';
-      if(e.type==='ellipse') b.style.borderRadius='50%';
-      if(e.type==='arrow') b.style.clipPath='polygon(0 35%,65% 35%,65% 0,100% 50%,65% 100%,65% 65%,0 65%)';
-    } else if(['image','video'].includes(e.type)) {
+    else if(isGraphic(e))b.append(graphic(e));
+    else if(['image','video'].includes(e.type)) {
       const m=node(e.type==='image'?'img':'video'); m.src=assetUrl(e.src); m.controls=true; b.append(m);
     } else if(e.type==='python') {
       pythonBox(b,e);
     } else {
       const key=JSON.stringify([e.type,e.content]);
       if(!renders.has(key)) renders.set(key,api('render',{type:e.type,content:e.content}));
-      renders.get(key).then(r=>b.append(frame('<meta charset="utf-8"><style>body{margin:0;font:20px/1.4 system-ui;color:#192f27}body>:first-child{margin-top:0}math{font-size:1.4em}</style>'+r.html))).catch(err=>{b.textContent=err.message;renders.delete(key);});
+      renders.get(key).then(r=>b.append(frame(markupDocument(r.html,e)))).catch(err=>{b.textContent=err.message;renders.delete(key);});
     }
 }
 function inlineEdit(view,e) {
@@ -172,7 +171,7 @@ function properties(e) {
   const grid=node('div');grid.className='grid';box.append(grid);['x','y','w','h'].forEach(k=>field(k,grid));
   if('content' in e) field('content'); if('src' in e) field('src');
   if(e.type==='text'||templateFields.has(e.type))field('size');
-  if(['text','rectangle','ellipse','arrow'].includes(e.type)||templateFields.has(e.type))field('color');
+  appearanceControls(box,e);
   if(e.type==='python') {
     const label=node('label'),mode=node('select');label.textContent='During presentation';
     mode.append(option('output','Output only'),option('live','Show code + Play'));mode.value=e.presentation??'output';
@@ -242,6 +241,7 @@ initStoryboard();initInspector();
 $('removeSlide').onclick=()=>{if(deck.slides.length>1&&confirm('Remove this slide?')){deck.slides.splice(index,1);changed();jump(index);}};
 function addObject(type,src,point){
   const e={id:uid(),type,x:80,y:80,w:400,h:120};
+  if(type==='line')Object.assign(e,{w:240,h:32});
   if(templateFields.has(type)){
     const {width,height}=resolution();
     Object.assign(e,{x:type==='slideCounter'?800:60,y:Math.max(0,Math.floor(layoutWidth*height/width)-40),w:type==='slideCounter'?120:300,h:32,size:18});

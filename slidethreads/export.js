@@ -57,7 +57,7 @@ async function exportDocument(pdf){
         if(src.startsWith('assets/'))img.src=await asset(decodeURI(src));
         else if(!src.startsWith('data:'))throw Error(`Use a deck-local Markdown image for offline export: ${src}`);
       }
-      return '<meta charset="utf-8"><style>body{margin:0;font:20px/1.4 system-ui;color:#192f27}body>:first-child{margin-top:0}math{font-size:1.4em}img{max-width:100%}</style>'+fragment.innerHTML;
+      return fragment.innerHTML;
     })());return rendered.get(key);
   }
   const today=dateFormatter.format(new Date());
@@ -69,16 +69,16 @@ async function exportDocument(pdf){
     for(const e of [...(t.elements||[]),...s.elements]){
       const b=make('div');b.className='item';slide.append(b);
       Object.assign(b.style,{left:e.x+'px',top:e.y+'px',width:e.w+'px',height:e.h+'px',fontSize:(e.size||30)+'px',color:e.color||''});
+      appearance(b,e);
       switch(e.type){
         case 'text':b.textContent=e.content;break;
         case 'slideCounter':b.textContent=`${i+1} / ${model.slides.length}`;break;
         case 'currentDate':b.textContent=today;break;
-        case 'rectangle':case 'arrow':case 'ellipse':
-          b.style.backgroundColor=e.color||'#65a484';if(e.type==='ellipse')b.style.borderRadius='50%';if(e.type==='arrow')b.style.clipPath='polygon(0 35%,65% 35%,65% 0,100% 50%,65% 100%,65% 65%,0 65%)';break;
+        case 'line':case 'rectangle':case 'arrow':case 'ellipse':b.append(graphic(e));break;
         case 'image':case 'video':{
           const still=e.type==='video'&&pdf,m=make(e.type==='video'&&!still?'video':'img');m.src=still?await poster(e.src):await asset(e.src);if(m.tagName==='VIDEO'){m.controls=true;m.preload='metadata';}b.append(m);break;
         }
-        case 'markdown':case 'latex':b.append(richFrame(await markup(e)));break;
+        case 'markdown':case 'latex':b.append(richFrame(markupDocument(await markup(e),e)));break;
         case 'python':{
           b.classList.add('cell');if(e.presentation==='live'){const code=make('pre',(await sourceFor(e.src).ready).text);code.className='source';b.append(code);}
           const out=captured.get(e.id);if(!out){b.append(make('pre','No captured output'));break;}

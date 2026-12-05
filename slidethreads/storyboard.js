@@ -49,11 +49,10 @@ function thumbnail(s,i,height){
   svg.append(svgNode('rect',{width:layoutWidth,height,fill:t.backgroundColor||'white'}));
   if(t.backgroundImage)svg.append(svgNode('image',{width:layoutWidth,height,href:assetUrl(t.backgroundImage),preserveAspectRatio:`xMidYMid ${t.backgroundFit==='contain'?'meet':'slice'}`}));
   for(const e of [...(t.elements||[]),...s.elements]){
-    const {x,y,w,h,type}=e,fill=e.color||'#65a484';
-    const box=svgNode('svg',{x,y,width:w,height:h,overflow:'hidden'});svg.append(box);
-    if(type==='rectangle')box.append(svgNode('rect',{width:w,height:h,fill}));
-    else if(type==='ellipse')box.append(svgNode('ellipse',{cx:w/2,cy:h/2,rx:w/2,ry:h/2,fill}));
-    else if(type==='arrow')box.append(svgNode('polygon',{points:`0,${h*.35} ${w*.65},${h*.35} ${w*.65},0 ${w},${h/2} ${w*.65},${h} ${w*.65},${h*.65} 0,${h*.65}`,fill}));
+    const {x,y,w,h,type}=e;
+    const group=svgNode('g',{}),box=svgNode('svg',{x,y,width:w,height:h,overflow:'hidden'});svg.append(group);group.append(box);
+    appearance(group,{...e,backdrop:null});if(hasBackdrop(e)&&e.backdrop)box.append(svgNode('rect',{width:w,height:h,fill:e.backdrop}));
+    if(isGraphic(e))box.append(graphic(e));
     else if(type==='image')box.append(svgNode('image',{width:w,height:h,href:assetUrl(e.src)}));
     else {
       const area=svgNode('foreignObject',{width:w,height:h}),text=node('div');

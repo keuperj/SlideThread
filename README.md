@@ -63,6 +63,10 @@ External agents: start with [AGENTS.md](AGENTS.md) for collaboration and handoff
 3. Use `content` for text, Markdown, or delimiter-free LaTeX math. Use `src` for images, videos, and Python. Shapes are `rectangle`, `ellipse`, and `arrow`; `color` sets shape fill or text color, and `size` sets text size. Media must be in a browser-supported format.
 4. Run `python3 -m slidethreads check my-talk` to validate the layout, review the file diff, then click **Reload files**. Saves compare the loaded layout revision with the file on disk. A stale save is rejected, not merged. The UI offers explicit saves, not autosave.
 
+## Style an object
+
+To style an object, select it on the canvas or in **Selected object**, then open its **Appearance** controls in the inspector. Use **Add line** for a horizontal, vertical, or diagonal stroke with optional arrowheads on either end. Lines and shape borders support solid, dashed, and dotted strokes. A border width of zero removes the outline. Color swatches change fill, stroke, text, or media/cell backdrop as labeled. All objects support transparency and an optional drop shadow with adjustable color, offset, and blur. A fully transparent object remains selectable through the object list.
+
 ## Export a presentation
 
 In the edit banner choose **Export slides** (download icon). Exports use the current layout, including unsaved edits; they neither save the deck nor execute Python. Run cells whose results you want to share before exporting. Review live-cell source and captured output before distributing either format.

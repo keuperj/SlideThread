@@ -15,7 +15,7 @@ def check(page, root):
     page.on('request', lambda req: runs.append(req) if req.url.endswith('/api/run') else None)
     palette = page.locator('#objectPalette')
     existing = palette.get_by_role('button', name='Add Python from file')
-    expect(palette.get_by_role('button')).to_have_count(10)
+    expect(palette.get_by_role('button')).to_have_count(11)
     palette.get_by_role('button', name='Add ellipse').click()
     expect(page.locator('#objects option:checked')).to_contain_text('ellipse')
     page.get_by_role('button', name='Remove object').click()
@@ -78,6 +78,29 @@ def check_canvas_shortcuts(page):
     page.locator('#objects').focus();page.keyboard.press('Delete');expect(selected).to_have_count(0)
 
 
+def check_graphics(page):
+    palette=page.locator('#objectPalette'); props=page.locator('#properties'); view=page.locator('#layout .selected .object-view')
+    palette.get_by_role('button',name='Add line',exact=True).click()
+    props.get_by_label('Direction').select_option('up');props.get_by_label('Line style').select_option('dashed')
+    props.get_by_label('Arrowheads').select_option('both');props.get_by_label('Line width').fill('6')
+    props.get_by_label('Line color').fill('#cc6600');props.get_by_label('Drop shadow').check()
+    props.get_by_label('Blur radius').fill('5');props.get_by_label('Transparency').fill('100')
+    expect(view).to_have_css('opacity','0');expect(page.locator('#layout .selected .resize')).to_be_visible()
+    props.get_by_label('Transparency').fill('40');expect(view.locator('polygon')).to_have_count(2)
+    expect(view.locator('line')).to_have_attribute('stroke-dasharray','24 12');expect(view).to_have_css('opacity','0.6')
+    expect(page.locator('#slides line[stroke="#cc6600"]')).to_have_count(1)
+    for kind in ('rectangle','ellipse','arrow'):
+        palette.get_by_role('button',name='Add '+kind,exact=True).click();props.get_by_label('Border width').fill('4')
+        props.get_by_label('Border style').select_option('dotted');props.get_by_label('Border color').fill('#113355')
+        expect(view.locator('[stroke="#113355"]')).to_have_attribute('stroke-dasharray','0 8')
+    page.click('#save');expect(page.locator('#status')).to_have_text('Saved');page.click('#reload');expect(page.locator('#status')).to_have_text('Loaded from disk')
+    page.click('#present');expect(page.locator('body.present #layout line')).to_have_attribute('stroke-width','6')
+    page.keyboard.press('Escape');expect(page.locator('#initSplash')).to_be_hidden()
+    # Both exporters must serialize the artwork and effects, not editing handles.
+    for pdf in (False,True):
+        assert page.evaluate('''async pdf=>{const d=new DOMParser().parseFromString(await exportDocument(pdf),'text/html'),line=d.querySelector('.item line');return line.getAttribute('stroke')==='#cc6600' && line.closest('.item').style.opacity==='0.6' && line.closest('.item').style.filter.includes('5px') && d.querySelectorAll('.item [stroke="#113355"]').length===3;}''',pdf)
+
+
 if __name__=='__main__':
     with TemporaryDirectory() as tmp, sync_playwright() as pw:
         root=Path(tmp)/'deck'
@@ -85,5 +108,5 @@ if __name__=='__main__':
         with serve(root) as url:
             browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM') or pw.chromium.executable_path)
             page=browser.new_page(viewport={'width':1400,'height':900});page.set_default_timeout(5000)
-            page.goto(url); check(page,root); check_canvas_shortcuts(page); browser.close()
+            page.goto(url); check(page,root); check_canvas_shortcuts(page); check_graphics(page); browser.close()
         print('Inspector browser smoke test passed')

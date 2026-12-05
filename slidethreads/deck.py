@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 
-KINDS = 'text rectangle ellipse arrow image video markdown latex python'.split()
+KINDS = 'text rectangle ellipse arrow line image video markdown latex python'.split()
 INIT_SOURCE = '# Shared deck setup: put imports and helper functions here.\n'
 
 
@@ -63,6 +63,14 @@ def validate(deck, root):
                 n = e.get(key)
                 require(type(n) in (int, float) and math.isfinite(n) and (key in ('x','y') or n > 0), 'Invalid geometry')
             kind = e['type']
+            for key, lo, hi in [('opacity',0,1),('strokeWidth',1,64),('borderWidth',0,64),('shadowX',-128,128),('shadowY',-128,128),('shadowBlur',0,64)]:
+                if key in e:
+                    require(type(e[key]) in (int,float) and lo <= e[key] <= hi, f'Invalid {key}: expected {lo}–{hi}')
+            for key, choices in [('direction',('horizontal','vertical','up','down')),('heads',('none','start','end','both')),('lineStyle',('solid','dashed','dotted')),('borderStyle',('solid','dashed','dotted'))]:
+                require(key not in e or e[key] in choices, f'Invalid {key}')
+            for key in ('backdrop','borderColor','shadowColor'):
+                require(key not in e or isinstance(e[key],str) and re.fullmatch(r'#[0-9a-fA-F]{6}',e[key]), f'Invalid {key}: expected #rrggbb')
+            require('shadow' not in e or type(e['shadow']) is bool, 'Invalid shadow flag')
             if kind == 'python':
                 require(e.get('presentation', 'output') in ('output', 'live'), 'Invalid Python presentation mode')
             if kind in ('text', 'markdown', 'latex'):
