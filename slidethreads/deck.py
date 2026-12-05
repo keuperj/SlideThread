@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 KINDS = 'text rectangle ellipse arrow image video markdown latex python'.split()
+TEMPLATE_KINDS = [kind for kind in KINDS if kind not in ('python', 'video')] + ['slideCounter', 'currentDate']
 
 
 def require(condition, message):
@@ -45,12 +46,11 @@ def validate(deck, root):
             require(isinstance(key, str) and re.fullmatch(r'[\w-]+', key) and key not in ids, 'IDs must be unique')
             ids.add(key)
         for e in slide['elements']:
-            require(e.get('type') in KINDS, 'Unknown element type')
+            require(e.get('type') in (TEMPLATE_KINDS if slide is master else KINDS), 'Unsupported element type for this layer')
             for key in ('x', 'y', 'w', 'h'):
                 n = e.get(key)
                 require(type(n) in (int, float) and math.isfinite(n) and (key in ('x','y') or n > 0), 'Invalid geometry')
             kind = e['type']
-            require(slide is not master or kind not in ('python', 'video'), 'Use static objects in the template')
             if kind == 'python':
                 require(e.get('presentation', 'output') in ('output', 'live'), 'Invalid Python presentation mode')
             if kind in ('text', 'markdown', 'latex'):

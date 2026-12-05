@@ -37,10 +37,16 @@ def check(page, tmp):
         page.click('#editTemplate')
         expect(page.locator('#canvas')).to_have_css('width', '1920px')
         page.select_option('#resolution', '768x1024')
+        for label in ('Slide counter', 'Current date'):
+            page.select_option('#kind', label=label)
+            page.click('#add')
+        expect(page.locator('#layout').get_by_text('1 / 5', exact=True)).to_be_visible()
         with page.expect_download() as downloading:
             page.click('#exportTemplate')
         downloading.value.save_as(package)
-        assert len(json.loads(package.read_text())['images']) == 2
+        exported = json.loads(package.read_text())
+        assert len(exported['images']) == 2
+        assert all('content' not in e for e in exported['template']['elements'] if e['type'] in ('slideCounter','currentDate'))
     page.once('dialog', lambda d: d.accept())
     with serve(target) as url:
         page.goto(url)
@@ -60,6 +66,14 @@ def check(page, tmp):
         expect(page.locator('#resolution')).to_have_value('768x1024')
         page.click('#save'); expect(page.locator('#status')).to_have_text('Saved')
         page.reload(); page.click('#present')
+        date = page.locator('[data-current-date]')
+        expect(date).to_have_text(page.evaluate("new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(new Date())"))
+        expect(page.locator('#layout').get_by_text('1 / 1', exact=True)).to_be_visible()
+        page.keyboard.press('Escape')
+        page.click('#addSlide')
+        expect(page.locator('#layout').get_by_text('2 / 2', exact=True)).to_be_visible()
+        page.click('#present'); page.keyboard.press('ArrowLeft')
+        expect(page.locator('#layout').get_by_text('1 / 2', exact=True)).to_be_visible()
         frame = page.locator('#frame').bounding_box()
         assert abs(frame['width']/frame['height'] - .75) < .001
         expect(page.locator('.template-object img')).to_have_js_property('naturalWidth', 400)
@@ -67,7 +81,8 @@ def check(page, tmp):
         assert saved['slides'][0]['elements'][0]['id'] == 'heading'
         t = saved['template']
         assert (target/t['backgroundImage']).read_bytes() == (source/'assets/field-paper.svg').read_bytes()
-        assert (target/t['elements'][-1]['src']).read_bytes() == (source/'assets/ridge.svg').read_bytes()
+        logo = next(e for e in t['elements'] if e['type']=='image')
+        assert (target/logo['src']).read_bytes() == (source/'assets/ridge.svg').read_bytes()
 
 
 if __name__ == '__main__':
