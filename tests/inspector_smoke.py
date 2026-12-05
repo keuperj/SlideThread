@@ -93,11 +93,20 @@ def check_graphics(page):
         palette.get_by_role('button',name='Add '+kind,exact=True).click();props.get_by_label('Border width').fill('4')
         props.get_by_label('Border style').select_option('dotted');props.get_by_label('Border color').fill('#113355')
         expect(view.locator('[stroke="#113355"]')).to_have_attribute('stroke-dasharray','0 8')
+        radius=props.get_by_label('Corner radius',exact=True)
+        if kind=='rectangle':
+            rect=view.locator('rect');expect(radius).to_have_value('0');expect(rect).to_have_attribute('rx','0')
+            radius.fill('8192');limit=min(float(rect.get_attribute(k)) for k in ('width','height'))/2
+            assert float(rect.get_attribute('rx'))==float(rect.get_attribute('ry'))==limit
+            radius.fill('12.5');expect(page.locator('#slides rect[rx="12.5"]')).to_have_count(1)
+        else:expect(radius).to_have_count(0)
     page.click('#save');expect(page.locator('#status')).to_have_text('Saved');page.click('#reload');expect(page.locator('#status')).to_have_text('Loaded from disk')
     page.click('#present');expect(page.locator('body.present #layout line')).to_have_attribute('stroke-width','6')
+    expect(page.locator('body.present #layout rect[rx="12.5"]')).to_have_attribute('ry','12.5')
     page.keyboard.press('Escape');expect(page.locator('#initSplash')).to_be_hidden()
     # Both exporters must serialize the artwork and effects, not editing handles.
     for pdf in (False,True):
+        assert page.evaluate('''async pdf=>new DOMParser().parseFromString(await exportDocument(pdf),'text/html').querySelector('.item rect[rx="12.5"][ry="12.5"]')!==null''',pdf)
         assert page.evaluate('''async pdf=>{const d=new DOMParser().parseFromString(await exportDocument(pdf),'text/html'),line=d.querySelector('.item line');return line.getAttribute('stroke')==='#cc6600' && line.closest('.item').style.opacity==='0.6' && line.closest('.item').style.filter.includes('5px') && d.querySelectorAll('.item [stroke="#113355"]').length===3;}''',pdf)
 
 

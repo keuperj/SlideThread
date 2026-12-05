@@ -65,6 +65,8 @@ External agents: start with [AGENTS.md](AGENTS.md) for collaboration and handoff
 
 ## Style an object
 
+For rounded rectangles, select the rectangle and set **Appearance → Corner radius**. Set it to **0** for square corners or increase it for softer corners. The curve stops at the largest radius that fits the rectangle.
+
 Use **Stacking order** in the inspector to send an object to the back, bring it to the front, or move it one layer at a time. Use **Selected object** to reach objects hidden behind others. Ordering applies within the current slide or shared template; template objects always sit behind slide objects.
 
 Select a line and drag either round endpoint to aim it without moving the other end. Choosing a **Direction** preset resets the custom endpoints. Add a **left brace** or **right brace** to group content visually; resize it and set **Rotation (degrees)** in the inspector. **Add emoji** opens an offline icon picker, and **Change emoji** swaps the symbol without changing its size or layer. Emoji appearance depends on the viewer’s system fonts.

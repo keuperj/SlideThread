@@ -54,6 +54,7 @@ function appearanceControls(box,e){
   else if(isBrace(e))control('Rotation (degrees)','rotation','number',0,-360,360);
   else if(e.type==='emoji'){const replace=inspectorIcon('emoji','Change emoji');replace.onclick=()=>openEmojiPicker(symbol=>{e.symbol=symbol;changed();draw();});group.append(replace);}
   else if(isGraphic(e)){control('Border width (0 = none)','borderWidth','number',0,0,64);control('Border style','borderStyle',styles,'solid');control('Border color','borderColor','color','#192f27');}
+  if(e.type==='rectangle')control('Corner radius','cornerRadius','number',0,0,8192).step='any';
   control('Transparency','opacity','range',0,0,100);control('Drop shadow','shadow','checkbox',false);
   const shadowInputs=[control('Shadow color','shadowColor','color','#444444'),control('Horizontal offset','shadowX','number',3,-128,128),control('Vertical offset','shadowY','number',4,-128,128),control('Blur radius','shadowBlur','number',3,0,64)];
   function toggleShadow(){for(const input of shadowInputs)input.parentElement.hidden=!e.shadow;}

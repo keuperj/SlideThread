@@ -70,6 +70,9 @@ def validate(deck, root):
                 require(type(e['rotation']) in (float,int) and math.isfinite(e['rotation']), 'Invalid brace rotation')
             if kind == 'emoji':
                 require(isinstance(e.get('symbol'),str) and 0<len(e['symbol'])<=32, 'Expected a short emoji symbol')
+            if 'cornerRadius' in e:
+                radius = e['cornerRadius']
+                require(kind == 'rectangle' and type(radius) in (int,float) and 0 <= radius <= 8192, 'Expected rectangle cornerRadius between 0 and 8192')
             for key, lo, hi in [('opacity',0,1),('strokeWidth',1,64),('borderWidth',0,64),('shadowX',-128,128),('shadowY',-128,128),('shadowBlur',0,64)]:
                 if key in e:
                     require(type(e[key]) in (int,float) and lo <= e[key] <= hi, f'Invalid {key}: expected {lo}–{hi}')

@@ -55,7 +55,7 @@ For a **new deck only**, the following can replace the starter `deck.json`. It h
 | `text` | Plain string `content`; optional numeric `size` and text `color`. |
 | `markdown` | Markdown string in `content`; give the rendered block enough height. |
 | `latex` | A math expression in `content`, without delimiters. Escape backslashes in JSON: `"content":"\\frac{a}{b}"`. |
-| `rectangle`, `ellipse`, `arrow` | Optional fill `color`, `borderWidth` (0–64, default 0), `borderColor`, `borderStyle` (`solid`, `dashed`, `dotted`). Add a separate text object for a label. |
+| `rectangle`, `ellipse`, `arrow` | Optional fill `color`, `borderWidth` (0–64, default 0), `borderColor`, `borderStyle` (`solid`, `dashed`, `dotted`). Rectangles also accept `cornerRadius` (0–8192 logical units, default 0); the rendered radius is limited to half the shorter side of the border path. Add a separate text object for a label. |
 | `line` | Stroke `color`, `strokeWidth` (1–64, default 3), `lineStyle` (`solid`, `dashed`, `dotted`), `direction` (`horizontal`, `vertical`, `up`, `down`), and `heads` (`none`, `start`, `end`, `both`). Diagonals span the bounding box; their start is on the left. |
 | `image`, `video` | Deck-relative `src`, e.g. `assets/ridge.svg` or `assets/transect.webm`. Copy the actual media into the deck. |
 | `leftBrace`, `rightBrace` | Resize using `w`, `h`; optional `rotation` in clockwise degrees about the center. `color` sets the brace fill. |

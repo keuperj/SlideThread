@@ -46,7 +46,10 @@ function graphic(e){
   }else{
     const x=w-pen,y=h-pen,attrs={fill,...ink};
     if(e.type==='ellipse')svg.append(svgNode('ellipse',{cx:w/2,cy:h/2,rx:x/2,ry:y/2,...attrs}));
-    if(e.type==='rectangle')svg.append(svgNode('rect',{x:inset,y:inset,width:x,height:y,...attrs}));
+    if(e.type==='rectangle'){
+      const radius=Math.min(e.cornerRadius??0,x/2,y/2);
+      svg.append(svgNode('rect',{x:inset,y:inset,width:x,height:y,rx:radius,ry:radius,...attrs}));
+    }
     if(e.type==='arrow'){const pts=[[0,.35],[.65,.35],[.65,0],[1,.5],[.65,1],[.65,.65],[0,.65]];svg.append(svgNode('polygon',{points:pts.map(([a,b])=>`${inset+a*x},${inset+b*y}`).join(' '),...attrs}));}
   }
   return svg;
