@@ -1,20 +1,17 @@
-"""Stage the static Pages artifact; never publish a working deck or its environment."""
+"""Refresh the static website's demo images and editable download."""
 import json
 import shutil
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
-SITE = Path(__file__).resolve().parent
-ROOT = SITE.parent
+ROOT = Path(__file__).resolve().parents[1]
 DEMO = ROOT / 'examples' / 'slidethreads-demo'
-OUT = ROOT / '_site'
+OUT = ROOT / 'docs'
 
 
 def build():
     (OUT / 'assets').mkdir(parents=True, exist_ok=True)
-    for name in ('index.html', 'style.css'):
-        shutil.copyfile(SITE / name, OUT / name)
     for name in ('SlideThreads_wide.png', 'SlideThreads.png', 'studio.png', 'inspector.png', 'presenter.png', 'export.png'):
         shutil.copyfile(DEMO / 'assets' / name, OUT / 'assets' / name)
 

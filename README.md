@@ -130,3 +130,9 @@ Sync publishes **one way**, to the root of the repository’s default branch. In
 On first run the server calls `uv sync` in the deck, then starts its `.venv` Python interpreter. Add dependencies with `uv add` from the deck directory. Cells run on demand in invocation order, in one persistent namespace; their current directory is the deck folder. Standard output, exceptions, and the final expression are displayed. Return a Plotly figure or an object implementing `_repr_html_()` for interactive HTML. Output is session-only. Restart the server to reset Python or pick up changed dependencies.
 
 **Open only trusted decks.** Python and dependency installation run with your OS permissions, not in a sandbox. HTML output runs in a sandboxed iframe; this does not isolate Python. Serve locally, not through a public proxy. This prototype does not include hosted model chat, PowerPoint import/export, or multi-user merging. External agents participate through the folder format.
+
+## Project website maintenance
+
+The static website lives in `docs/`. Preview it from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. No build is required. After changing the demo deck, run `python3 scripts/refresh_site_assets.py` and include the refreshed screenshots and demo ZIP in your commit.
+
+To publish, choose **Settings → Pages → Deploy from a branch → main → /docs**, then save.
