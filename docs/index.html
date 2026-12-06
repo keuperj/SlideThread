@@ -17,19 +17,20 @@
     <div><p class="eyebrow">A local-first slide studio</p>
       <h1>Your slides, in&nbsp;a&nbsp;folder.</h1>
       <p class="lead">Arrange a slide on the canvas, change a number in Python, or ask a coding agent to revise the layout. They all work on the same deck.</p>
-      <div class="actions"><a class="button" href="#start">Run the demo locally <span aria-hidden="true">↓</span></a><a href="https://github.com/keuperj/SlideThread/tree/main/examples/slidethreads-demo">Browse its files ↗</a></div>
+      <div class="actions"><a class="button" href="demo.html">Play the demo <span aria-hidden="true">→</span></a><a href="#start">Run it locally ↓</a></div>
+      <p>Use the arrow keys or on-screen buttons to explore all 14 slides. The browser demo shows captured Python results; run it locally to edit slides or rerun code.</p>
     </div>
     <figure class="hero-shot"><a href="assets/studio.png" aria-label="View the full-size editor screenshot"><img src="assets/studio.png" width="1360" height="768" alt="The reading-group poll open in the editor: slide thumbnails on the left, three editable vote bars on the canvas, and object controls on the right."></a><figcaption><span>FIELD GUIDE</span> 05 / 14 · Which book should we read next?</figcaption></figure>
   </section>
   <section id="tour" class="band"><div class="wrap">
     <p class="eyebrow">01 / Inside the demo</p><h2>One poll, from edit to export.</h2>
     <div class="tour-grid">
-      <article><div class="visual"><img src="assets/inspector.png" loading="lazy" width="230" height="290" alt="Appearance inspector showing fill, border, and corner-radius settings."></div><h3>Edit the chart itself</h3><p>The Fiction bar is a rectangle, not a screenshot. Select it on slide 5 to round its corners or duplicate it. Put the logo and page counter in a shared template to repeat them across the deck.</p></article>
-      <article><div class="visual toolbar"><img src="assets/presenter.png" loading="lazy" width="553" height="52" alt="Presentation toolbar with pointer, laser, pen, and navigation controls."></div><h3>Draw while you present</h3><p>Move to the bottom edge to reveal the laser or pen. Circle a result, move on, and come back: the ink stays with the slide without changing its layout.</p></article>
-      <article><div class="visual"><img src="assets/export.png" loading="lazy" width="460" height="251" alt="Export dialog offering a static PDF or standalone website."></div><h3>Share the right version</h3><p>Hand collaborators the editable folder. For an audience, print to PDF or export one HTML file with embedded local media. Run any Python results you want to include before exporting.</p></article>
+      <article><div class="visual"><img src="assets/inspector.png" loading="lazy" width="860" height="550" alt="Appearance inspector showing fill, border, and corner-radius settings."></div><h3>Edit the chart itself</h3><p>The Fiction bar is a rectangle, not a screenshot. Select it on slide 5 to round its corners or duplicate it. Put the logo and page counter in a shared template to repeat them across the deck.</p></article>
+      <article><div class="visual toolbar"><img src="assets/presenter.png" loading="lazy" width="574" height="37" alt="Presentation toolbar with pointer, laser, pen, and navigation controls."></div><h3>Draw while you present</h3><p>Move to the bottom edge to reveal the laser or pen. Circle a result, move on, and come back: the ink stays with the slide without changing its layout.</p></article>
+      <article><div class="visual"><img src="assets/export.png" loading="lazy" width="860" height="550" alt="Export dialog offering a static PDF or standalone website."></div><h3>Share the right version</h3><p>Hand collaborators the editable folder. For an audience, print to PDF or export one HTML file with embedded local media. Run any Python results you want to include before exporting.</p></article>
     </div>
   </div></section>
-  <section class="wrap code-story"><div><p class="eyebrow">02 / Live Python</p><h2>Change the vote.<br>Explain the result.</h2><p>On slide 10, change the fiction count from 8 to 10 and press <kbd>Shift</kbd> + <kbd>Enter</kbd>. Its share rises from 50% to 56% of the new total. The helper is already loaded from the deck’s startup file.</p></div>
+  <section class="wrap code-story"><div><p class="eyebrow">02 / Live Python</p><h2>Change the vote.<br>Explain the result.</h2><p>In the local studio, open slide 10, change the fiction count from 8 to 10 and press <kbd>Shift</kbd> + <kbd>Enter</kbd>. Its share rises from 50% to 56% of the new total. The helper is already loaded from the deck’s startup file.</p></div>
     <div class="sample"><p class="eyebrow">code/live_vote.py</p><pre><code>fiction = <b>10</b>
 history = 5
 science = 3

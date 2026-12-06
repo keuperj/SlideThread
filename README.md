@@ -6,7 +6,9 @@ A local-first slide studio for people and coding agents. The deck folder is the 
 
 ## Try it
 
-[Project website](https://keuperj.github.io/SlideThread/) · [Demo deck](examples/slidethreads-demo/README.md)
+[Project website](https://keuperj.github.io/SlideThread/) · [Play the 14-slide demo in your browser](https://keuperj.github.io/SlideThread/demo.html) · [Editable demo deck](examples/slidethreads-demo/README.md)
+
+Navigate the browser demo with the arrow keys or the Previous and Next buttons. It shows captured Python output; use the local studio to edit slides or rerun a cell.
 
 Start with [**SlideThreads Demo**](examples/slidethreads-demo/README.md), a 14-slide tour built around a reading-group poll. You can edit the chart, run the vote calculation, and present the results.
 
@@ -133,6 +135,6 @@ On first run the server calls `uv sync` in the deck, then starts its `.venv` Pyt
 
 ## Project website maintenance
 
-The static website lives in `docs/`. Preview it from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. No build is required. After changing the demo deck, run `python3 scripts/refresh_site_assets.py` and include the refreshed screenshots and demo ZIP in your commit.
+The static website lives in `docs/`. Preview it from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`. No build is required. After changing the demo or studio UI, run `python3 scripts/capture_demo.py` with the studio prerequisites and Playwright Chromium installed (or set `CHROMIUM` to its executable). It opens a temporary copy of the bundled demo, captures the UI, runs the vote cell and uses the studio’s HTML export. Include the refreshed screenshots, `docs/demo.html`, and demo ZIP in your commit.
 
 To publish, choose **Settings → Pages → Deploy from a branch → main → /docs**, then save.
