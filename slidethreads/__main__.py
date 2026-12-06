@@ -92,6 +92,8 @@ def serve(root, port):
                                                 and p.suffix.lower() in SUFFIXES))
                     if path.startswith('/assets/'):
                         file = local_file(root, path[1:], 'assets')
+                    elif path in ('/logo/SlideThreads_wide_dark.png', '/logo/SlideThreads.png'):
+                        file = HERE.parent / path[1:]
                     elif path in ('/fonts/LiberationSans-Regular.ttf','/fonts/LiberationSerif-Regular.ttf','/fonts/LiberationMono-Regular.ttf','/fonts/LICENSE.txt'):
                         file = HERE / path[1:]
                     elif path in ('/', '/editor.js', '/templates.js', '/storyboard.js', '/graphics.js', '/python_highlight.js', '/inspector.js', '/banner.js', '/export.js', '/annotations.js', '/style.css'):

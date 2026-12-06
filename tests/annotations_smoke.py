@@ -14,6 +14,7 @@ def start(page, url):
     page.goto(url);expect(page.locator('#status')).to_have_text('Loaded from disk')
     page.click('#present');expect(page.locator('#toolPen')).to_be_enabled();expect(page.locator('#inkStatus')).to_have_text('')
     expect(page.locator('#controls')).to_be_hidden()
+    expect(page.locator('#controls img')).to_be_hidden()
     page.keyboard.press('ArrowRight');expect(page.locator('#position')).to_contain_text('Slide 2')
     page.keyboard.press('ArrowLeft');expect(page.locator('#controls')).to_be_hidden()
     reveal(page)
@@ -23,6 +24,7 @@ def reveal(page):
     stage=page.locator('#stage').bounding_box()
     page.mouse.move(stage['x']+8,stage['y']+stage['height']-1)
     expect(page.locator('#controls')).to_be_visible()
+    logo=page.locator('#controls img');expect(logo).to_be_visible();expect(logo).to_have_js_property('naturalWidth',1254)
 
 
 def draw(page):

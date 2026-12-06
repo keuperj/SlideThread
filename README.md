@@ -1,18 +1,25 @@
 # SlideThreads
 
+<img src="logo/SlideThreads_wide.png" alt="SlideThreads wordmark" width="480">
+
 A local-first slide studio for people and coding agents. The deck folder is the document: no account, conversion step, or proprietary project database.
 
 ## Try it
 
-For a guided introduction, run `python3 -m slidethreads serve examples/slidethreads-demo` from the repository root. **SlideThreads Demo** walks through building, presenting, and sharing a reading-group poll, with editor screenshots and a live Python exercise.
+Start with [**SlideThreads Demo**](examples/slidethreads-demo/README.md), a 14-slide tour built around a reading-group poll. You can edit the chart, run the vote calculation, and present the results.
 
 On Linux or macOS, install Python 3.10+, `uv` (Python cells), and `pandoc` (Markdown and LaTeX). From the repository root:
 
 ```sh
-python3 -m slidethreads serve examples/field-notes
+python3 -m slidethreads serve examples/slidethreads-demo
 ```
 
-Open the loopback address printed in the terminal. Click **▶** in the lower-right corner of the first Python code box, then run the cell on slide 2. Hover a bar to see its observation. In **Present** mode, press **↓**, **→**, or **Space** for the next slide, **↑** or **←** for the previous slide, and **Escape** to return to the editor.
+Open the local address printed in the terminal, then try these two slides:
+
+1. **Slide 5 — Which book should we read next?** Select the teal Fiction bar and change **Appearance → Corner radius**. The chart is made of editable objects, not a screenshot.
+2. **Slide 10 — Change a vote count live.** Click **Present**, then **▶** in the Python box. Change `fiction` from `8` to `10` and press **Shift+Enter**: its share rises from **50%** to **56%**. No earlier cell needs to run. Press **Escape** to return to the editor.
+
+![SlideThreads Demo open in the editor: slide thumbnails on the left, the reading-group poll in the center, and object controls on the right.](examples/slidethreads-demo/assets/studio.png)
 
 ### Open a deck from GitHub at startup
 
@@ -87,11 +94,15 @@ To style an object, select it on the canvas or in **Selected object**, then open
 
 ### Presenter tools (local presentation mode)
 
+![Presenter toolbar with Pointer, Laser, Pen, ink color and width, slide navigation, and Exit.](examples/slidethreads-demo/assets/presenter.png)
+
 Move the mouse to the bottom edge of the presentation to reveal **Pointer / Laser / Pen** and the navigation buttons. The toolbar hides when you move back onto the slide. Keyboard users can Tab to the controls; slide navigation shortcuts also work while the toolbar is hidden. **Pointer** lets you interact with videos and live cells. **Laser** shows a red dot without leaving marks. **Pen** draws with a mouse, stylus, or touch; choose its color and line width beside the tool. Return to Pointer to interact with content again.
 
 Completed strokes are saved automatically in `annotations.json` alongside `deck.json`, keyed by slide ID. Ink follows the slide when reordered and reappears the next time you present. It is not shown in the editor or included in PDF, standalone websites, or GitHub sync. **Clear all ink** immediately removes annotations from every slide and deletes the sidecar, without changing the slide layout. If a save fails, use **Retry ink** before closing.
 
 In the edit banner choose **Export slides** (download icon). Exports use the current layout, including unsaved edits; they neither save the deck nor execute Python. Run cells whose results you want to share before exporting. Review live-cell source and captured output before distributing either format.
+
+![Export slides dialog offering Static PDF and Standalone website.](examples/slidethreads-demo/assets/export.png)
 
 - **Static PDF…** opens a print view. Choose **Save as PDF**, use the slide’s page size, and disable browser headers/footers if enabled. Each slide becomes one page in deck order. Videos use a still frame; HTML figures print their rendered appearance.
 - **Standalone website** downloads one `.html` file. Open it locally or upload it to a static host. Arrow keys, Space, and Previous/Next navigate; deck images, background images, and videos are embedded. Self-contained HTML figures remain interactive in sandboxed frames. Python results are snapshots: live-cell source is read-only, and neither a Python runtime nor `code/init.py` is shipped. External services or libraries required by custom figure HTML are not bundled; use self-contained figures for offline viewing.
