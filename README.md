@@ -4,6 +4,8 @@ A local-first slide studio for people and coding agents. The deck folder is the 
 
 ## Try it
 
+For a guided introduction, run `python3 -m slidethreads serve examples/slidethreads-demo` from the repository root. **SlideThreads Demo** walks through building, presenting, and sharing a reading-group poll, with editor screenshots and a live Python exercise.
+
 On Linux or macOS, install Python 3.10+, `uv` (Python cells), and `pandoc` (Markdown and LaTeX). From the repository root:
 
 ```sh

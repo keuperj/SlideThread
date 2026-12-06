@@ -1,0 +1,1530 @@
+{
+  "version": 1,
+  "title": "SlideThreads Demo",
+  "template": {
+    "resolution": {
+      "width": 1920,
+      "height": 1080
+    },
+    "backgroundColor": "#ffffff",
+    "elements": [
+      {
+        "id": "footer-rule",
+        "type": "rectangle",
+        "x": 48,
+        "y": 505,
+        "w": 864,
+        "h": 1,
+        "color": "#c6e1de"
+      },
+      {
+        "id": "footer-logo",
+        "type": "image",
+        "src": "assets/SlideThreads.png",
+        "x": 48,
+        "y": 510,
+        "w": 25,
+        "h": 25
+      },
+      {
+        "id": "footer-name",
+        "type": "text",
+        "content": "SlideThreads  /  Field guide",
+        "x": 82,
+        "y": 514,
+        "w": 360,
+        "h": 24,
+        "size": 15,
+        "fontFamily": "Liberation Sans",
+        "color": "#19083b"
+      },
+      {
+        "id": "footer-page",
+        "type": "slideCounter",
+        "x": 840,
+        "y": 514,
+        "w": 72,
+        "h": 24,
+        "size": 15,
+        "color": "#006d70",
+        "fontFamily": "Liberation Mono"
+      }
+    ]
+  },
+  "slides": [
+    {
+      "id": "welcome",
+      "title": "SlideThreads Demo",
+      "elements": [
+        {
+          "id": "welcome-1",
+          "type": "image",
+          "x": 44,
+          "y": 40,
+          "w": 304,
+          "h": 102,
+          "src": "assets/SlideThreads_wide.png"
+        },
+        {
+          "id": "welcome-2",
+          "type": "text",
+          "x": 46,
+          "y": 180,
+          "w": 850,
+          "h": 102,
+          "content": "SlideThreads Demo",
+          "size": 76,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "welcome-3",
+          "type": "rectangle",
+          "x": 50,
+          "y": 300,
+          "w": 64,
+          "h": 5,
+          "color": "#009e9e"
+        },
+        {
+          "id": "welcome-4",
+          "type": "text",
+          "x": 48,
+          "y": 335,
+          "w": 780,
+          "h": 95,
+          "content": "Build a reading-group slide from local files,\nthen present it, annotate it, and share it.",
+          "size": 33,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "folder",
+      "title": "What lives in a deck?",
+      "elements": [
+        {
+          "id": "folder-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "01 / START HERE",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "folder-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "What lives in a deck?",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "folder-3",
+          "type": "rectangle",
+          "x": 48,
+          "y": 162,
+          "w": 405,
+          "h": 270,
+          "color": "#f5f3f8"
+        },
+        {
+          "id": "folder-4",
+          "type": "text",
+          "x": 68,
+          "y": 184,
+          "w": 370,
+          "h": 208,
+          "content": "reading-group/\n  deck.json\n  assets/\n  code/\n    init.py\n  pyproject.toml",
+          "size": 25,
+          "color": "#19083b",
+          "fontFamily": "Liberation Mono"
+        },
+        {
+          "id": "folder-5",
+          "type": "text",
+          "x": 490,
+          "y": 166,
+          "w": 404,
+          "h": 30,
+          "content": "Layout",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "folder-6",
+          "type": "text",
+          "x": 490,
+          "y": 200,
+          "w": 404,
+          "h": 80,
+          "content": "deck.json stores slide order, text, dimensions, and object positions.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "folder-7",
+          "type": "text",
+          "x": 490,
+          "y": 282,
+          "w": 404,
+          "h": 30,
+          "content": "Files and code",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "folder-8",
+          "type": "text",
+          "x": 490,
+          "y": 316,
+          "w": 404,
+          "h": 80,
+          "content": "Media live in assets/. Python cells link to scripts in code/ and share one workspace.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "folder-9",
+          "type": "rectangle",
+          "x": 48,
+          "y": 451,
+          "w": 4,
+          "h": 36,
+          "color": "#009e9e"
+        },
+        {
+          "id": "folder-10",
+          "type": "text",
+          "x": 62,
+          "y": 453,
+          "w": 840,
+          "h": 48,
+          "content": "Move the folder, not just deck.json, to keep the talk editable.",
+          "size": 18,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Create and open your first deck",
+      "elements": [
+        {
+          "id": "start-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "01 / START HERE",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "start-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Create and open your first deck",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "start-3",
+          "type": "text",
+          "x": 48,
+          "y": 154,
+          "w": 850,
+          "h": 65,
+          "content": "From the repository root, run these commands in a terminal:",
+          "size": 24,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "start-4",
+          "type": "rectangle",
+          "x": 48,
+          "y": 225,
+          "w": 862,
+          "h": 152,
+          "color": "#f5f3f8"
+        },
+        {
+          "id": "start-5",
+          "type": "text",
+          "x": 68,
+          "y": 245,
+          "w": 828,
+          "h": 114,
+          "content": "python3 -m slidethreads init reading-group\npython3 -m slidethreads check reading-group\npython3 -m slidethreads serve reading-group",
+          "size": 23,
+          "color": "#19083b",
+          "fontFamily": "Liberation Mono"
+        },
+        {
+          "id": "start-6",
+          "type": "text",
+          "x": 48,
+          "y": 405,
+          "w": 860,
+          "h": 76,
+          "content": "Open the local address printed by serve. Use Python 3.10+, uv for the workspace, and pandoc for Markdown and math.",
+          "size": 21,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "studio",
+      "title": "Find your way around the editor",
+      "elements": [
+        {
+          "id": "studio-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "02 / BUILD A SLIDE",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "studio-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Find your way around the editor",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "studio-3",
+          "type": "rectangle",
+          "x": 46,
+          "y": 150,
+          "w": 569,
+          "h": 308,
+          "color": "#f5f3f8"
+        },
+        {
+          "id": "studio-4",
+          "type": "image",
+          "x": 48,
+          "y": 152,
+          "w": 565,
+          "h": 304,
+          "src": "assets/studio.png"
+        },
+        {
+          "id": "studio-5",
+          "type": "text",
+          "x": 638,
+          "y": 153,
+          "w": 272,
+          "h": 30,
+          "content": "Left: storyboard",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "studio-6",
+          "type": "text",
+          "x": 638,
+          "y": 187,
+          "w": 272,
+          "h": 80,
+          "content": "Pick a thumbnail to switch slides.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "studio-7",
+          "type": "text",
+          "x": 638,
+          "y": 261,
+          "w": 272,
+          "h": 30,
+          "content": "Center: canvas",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "studio-8",
+          "type": "text",
+          "x": 638,
+          "y": 295,
+          "w": 272,
+          "h": 80,
+          "content": "Select an object or double-click text to edit.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "studio-9",
+          "type": "text",
+          "x": 638,
+          "y": 368,
+          "w": 272,
+          "h": 30,
+          "content": "Right: inspector",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "studio-10",
+          "type": "text",
+          "x": 638,
+          "y": 402,
+          "w": 272,
+          "h": 80,
+          "content": "Set precise dimensions, appearance, and layers.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "tally",
+      "title": "Which book should we read next?",
+      "elements": [
+        {
+          "id": "tally-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "02 / EDITABLE EXAMPLE",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "tally-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Which book should we read next?",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "tally-3",
+          "type": "text",
+          "x": 48,
+          "y": 145,
+          "w": 820,
+          "h": 45,
+          "content": "Sixteen votes, one choice per reader.",
+          "size": 24,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "tally-4",
+          "type": "text",
+          "x": 48,
+          "y": 216,
+          "w": 155,
+          "h": 40,
+          "content": "Fiction",
+          "size": 26,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "tally-5",
+          "type": "rectangle",
+          "x": 207,
+          "y": 216,
+          "w": 496,
+          "h": 30,
+          "color": "#009e9e",
+          "cornerRadius": 6
+        },
+        {
+          "id": "tally-6",
+          "type": "text",
+          "x": 718,
+          "y": 214,
+          "w": 100,
+          "h": 44,
+          "content": "8",
+          "size": 26,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "tally-7",
+          "type": "text",
+          "x": 48,
+          "y": 282,
+          "w": 155,
+          "h": 40,
+          "content": "History",
+          "size": 26,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "tally-8",
+          "type": "rectangle",
+          "x": 207,
+          "y": 282,
+          "w": 310,
+          "h": 30,
+          "color": "#88cfcb",
+          "cornerRadius": 6
+        },
+        {
+          "id": "tally-9",
+          "type": "text",
+          "x": 532,
+          "y": 280,
+          "w": 100,
+          "h": 44,
+          "content": "5",
+          "size": 26,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "tally-10",
+          "type": "text",
+          "x": 48,
+          "y": 348,
+          "w": 155,
+          "h": 40,
+          "content": "Science",
+          "size": 26,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "tally-11",
+          "type": "rectangle",
+          "x": 207,
+          "y": 348,
+          "w": 186,
+          "h": 30,
+          "color": "#88cfcb",
+          "cornerRadius": 6
+        },
+        {
+          "id": "tally-12",
+          "type": "text",
+          "x": 408,
+          "y": 346,
+          "w": 100,
+          "h": 44,
+          "content": "3",
+          "size": 26,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "tally-13",
+          "type": "rectangle",
+          "x": 48,
+          "y": 445,
+          "w": 4,
+          "h": 36,
+          "color": "#009e9e"
+        },
+        {
+          "id": "tally-14",
+          "type": "text",
+          "x": 62,
+          "y": 447,
+          "w": 840,
+          "h": 48,
+          "content": "Try it: select the Fiction bar. Change its corner radius, then press D to duplicate it.",
+          "size": 18,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "arrange",
+      "title": "Arrange objects and slides",
+      "elements": [
+        {
+          "id": "arrange-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "02 / BUILD A SLIDE",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "arrange-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Arrange objects and slides",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "arrange-3",
+          "type": "rectangle",
+          "x": 50,
+          "y": 145,
+          "w": 254,
+          "h": 320,
+          "color": "#f5f3f8"
+        },
+        {
+          "id": "arrange-4",
+          "type": "image",
+          "x": 52,
+          "y": 147,
+          "w": 250,
+          "h": 316,
+          "src": "assets/inspector.png"
+        },
+        {
+          "id": "arrange-5",
+          "type": "text",
+          "x": 337,
+          "y": 152,
+          "w": 550,
+          "h": 30,
+          "content": "Place an object",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "arrange-6",
+          "type": "text",
+          "x": 337,
+          "y": 186,
+          "w": 550,
+          "h": 80,
+          "content": "Use the palette, or middle-click the canvas to add an object at the pointer. Drag its handles to move or resize it.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "arrange-7",
+          "type": "text",
+          "x": 337,
+          "y": 274,
+          "w": 550,
+          "h": 30,
+          "content": "Adjust the stack",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "arrange-8",
+          "type": "text",
+          "x": 337,
+          "y": 308,
+          "w": 550,
+          "h": 80,
+          "content": "D duplicates; B and F move one layer back or forward. Use the object list to select a covered item.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "arrange-9",
+          "type": "text",
+          "x": 337,
+          "y": 409,
+          "w": 550,
+          "h": 72,
+          "content": "For a new slide, insert or clone from the storyboard. Save when you want the change on disk.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "media",
+      "title": "Choose the right kind of content",
+      "elements": [
+        {
+          "id": "media-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "02 / BUILD A SLIDE",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "media-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Choose the right kind of content",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "media-3",
+          "type": "text",
+          "x": 48,
+          "y": 157,
+          "w": 390,
+          "h": 32,
+          "content": "LOCAL CONTENT",
+          "size": 17,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "media-4",
+          "type": "text",
+          "x": 490,
+          "y": 157,
+          "w": 400,
+          "h": 32,
+          "content": "LINKED CONTENT",
+          "size": 17,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "media-5",
+          "type": "text",
+          "x": 48,
+          "y": 200,
+          "w": 395,
+          "h": 118,
+          "content": "Copy an image or video into assets/. Add a media box and set its src to the deck-relative path.",
+          "size": 22,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "media-6",
+          "type": "text",
+          "x": 490,
+          "y": 200,
+          "w": 410,
+          "h": 118,
+          "content": "Use the globe icon for a website. Paste its HTTP(S) embed URL. Some sites only allow opening a link.",
+          "size": 22,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "media-7",
+          "type": "markdown",
+          "x": 48,
+          "y": 347,
+          "w": 380,
+          "h": 120,
+          "content": "**Reading list**\n\n- Fiction · History · Science",
+          "color": "#19083b"
+        },
+        {
+          "id": "media-8",
+          "type": "latex",
+          "x": 490,
+          "y": 345,
+          "w": 390,
+          "h": 92,
+          "content": "p_{\\mathrm{fiction}}=\\frac{8}{16}=50\\%",
+          "color": "#19083b"
+        },
+        {
+          "id": "media-9",
+          "type": "text",
+          "x": 48,
+          "y": 311,
+          "w": 390,
+          "h": 24,
+          "content": "EDITABLE MARKDOWN",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "media-10",
+          "type": "text",
+          "x": 490,
+          "y": 311,
+          "w": 390,
+          "h": 24,
+          "content": "EDITABLE LATEX",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "template",
+      "title": "Set the style once in the template",
+      "elements": [
+        {
+          "id": "template-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "03 / REUSE A DESIGN",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "template-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Set the style once in the template",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "template-3",
+          "type": "rectangle",
+          "x": 46,
+          "y": 144,
+          "w": 329,
+          "h": 333,
+          "color": "#f5f3f8"
+        },
+        {
+          "id": "template-4",
+          "type": "image",
+          "x": 48,
+          "y": 146,
+          "w": 325,
+          "h": 329,
+          "src": "assets/template.png"
+        },
+        {
+          "id": "template-5",
+          "type": "text",
+          "x": 410,
+          "y": 160,
+          "w": 480,
+          "h": 30,
+          "content": "Shared layer",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "template-6",
+          "type": "text",
+          "x": 410,
+          "y": 194,
+          "w": 480,
+          "h": 80,
+          "content": "Open Edit template. Add a logo, set the background, and insert a slide counter. These sit behind every slide.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "template-7",
+          "type": "text",
+          "x": 410,
+          "y": 292,
+          "w": 480,
+          "h": 30,
+          "content": "Portable design",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "template-8",
+          "type": "text",
+          "x": 410,
+          "y": 326,
+          "w": 480,
+          "h": 80,
+          "content": "Export the template as .sttemplate.json. Import it into another deck to reuse its artwork and layout.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "template-9",
+          "type": "text",
+          "x": 410,
+          "y": 432,
+          "w": 475,
+          "h": 48,
+          "content": "Look below: the logo and counter are template objects.",
+          "size": 18,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "listing",
+      "title": "Read the code behind the tally",
+      "elements": [
+        {
+          "id": "listing-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "04 / PYTHON WORKSPACE",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "listing-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Read the code behind the tally",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "listing-3",
+          "type": "python",
+          "x": 48,
+          "y": 170,
+          "w": 490,
+          "h": 197,
+          "src": "code/share_example.py",
+          "presentation": "code"
+        },
+        {
+          "id": "listing-4",
+          "type": "text",
+          "x": 567,
+          "y": 172,
+          "w": 343,
+          "h": 30,
+          "content": "Code only",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "listing-5",
+          "type": "text",
+          "x": 567,
+          "y": 206,
+          "w": 343,
+          "h": 80,
+          "content": "Read the highlighted source during the talk. To change it, edit the linked file or the box in the editor.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "listing-6",
+          "type": "text",
+          "x": 48,
+          "y": 396,
+          "w": 850,
+          "h": 80,
+          "content": "The same share() helper is defined in code/init.py so the next slide can use it without running this listing.",
+          "size": 22,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "live",
+      "title": "Change a vote count live",
+      "elements": [
+        {
+          "id": "live-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "04 / PYTHON WORKSPACE",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "live-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Change a vote count live",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "live-3",
+          "type": "python",
+          "x": 48,
+          "y": 161,
+          "w": 480,
+          "h": 239,
+          "src": "code/live_vote.py",
+          "presentation": "live"
+        },
+        {
+          "id": "live-4",
+          "type": "text",
+          "x": 565,
+          "y": 158,
+          "w": 342,
+          "h": 30,
+          "content": "Try it now",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "live-5",
+          "type": "text",
+          "x": 565,
+          "y": 192,
+          "w": 342,
+          "h": 80,
+          "content": "Change 8 to 10, then press Shift+Enter in the box. The share rises from 50% to 56% (rounded).",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "live-6",
+          "type": "text",
+          "x": 565,
+          "y": 306,
+          "w": 342,
+          "h": 30,
+          "content": "Output only",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "live-7",
+          "type": "text",
+          "x": 565,
+          "y": 340,
+          "w": 342,
+          "h": 80,
+          "content": "For a result without visible code, choose Output only. Run it in the editor before you present or export.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "live-8",
+          "type": "rectangle",
+          "x": 48,
+          "y": 447,
+          "w": 4,
+          "h": 36,
+          "color": "#009e9e"
+        },
+        {
+          "id": "live-9",
+          "type": "text",
+          "x": 62,
+          "y": 449,
+          "w": 840,
+          "h": 48,
+          "content": "Setup runs on mode entry, not on slide navigation. Only open decks whose code you trust.",
+          "size": 18,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "title": "Hand off a precise edit to an agent",
+      "elements": [
+        {
+          "id": "agents-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "05 / COLLABORATE",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "agents-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Hand off a precise edit to an agent",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "agents-3",
+          "type": "text",
+          "x": 48,
+          "y": 157,
+          "w": 820,
+          "h": 40,
+          "content": "Save your browser edits first. Then give the agent a bounded change:",
+          "size": 22,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "agents-4",
+          "type": "rectangle",
+          "x": 48,
+          "y": 212,
+          "w": 862,
+          "h": 135,
+          "color": "#edf8f7"
+        },
+        {
+          "id": "agents-5",
+          "type": "text",
+          "x": 70,
+          "y": 234,
+          "w": 813,
+          "h": 104,
+          "content": "“On slide tally, change the subtitle to ‘Sixteen readers voted.’ Keep the bars, IDs, and template unchanged.”",
+          "size": 29,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "agents-6",
+          "type": "text",
+          "x": 48,
+          "y": 384,
+          "w": 848,
+          "h": 89,
+          "content": "Review the deck.json diff, run the check command, then choose Reload files. If Save reports a conflict, preserve your draft before reloading.",
+          "size": 22,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "present",
+      "title": "Guide attention during a talk",
+      "elements": [
+        {
+          "id": "present-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "06 / PRESENT",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "present-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Guide attention during a talk",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "present-3",
+          "type": "rectangle",
+          "x": 46,
+          "y": 152,
+          "w": 866,
+          "h": 152,
+          "color": "#f5f3f8"
+        },
+        {
+          "id": "present-4",
+          "type": "image",
+          "x": 48,
+          "y": 154,
+          "w": 862,
+          "h": 148,
+          "src": "assets/presenter.png"
+        },
+        {
+          "id": "present-5",
+          "type": "text",
+          "x": 48,
+          "y": 330,
+          "w": 401,
+          "h": 30,
+          "content": "Point or draw",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "present-6",
+          "type": "text",
+          "x": 48,
+          "y": 364,
+          "w": 401,
+          "h": 80,
+          "content": "Move to the bottom edge. Choose Laser for a temporary dot or Pen for persistent ink.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "present-7",
+          "type": "text",
+          "x": 490,
+          "y": 330,
+          "w": 422,
+          "h": 30,
+          "content": "Navigate",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "present-8",
+          "type": "text",
+          "x": 490,
+          "y": 364,
+          "w": 422,
+          "h": 80,
+          "content": "Arrow keys move between slides. Escape returns to editing. Clear all ink removes the deck’s annotations in one step.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "share",
+      "title": "Choose what to share",
+      "elements": [
+        {
+          "id": "share-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "07 / DELIVER",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "share-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Choose what to share",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "share-3",
+          "type": "rectangle",
+          "x": 46,
+          "y": 160,
+          "w": 385,
+          "h": 260,
+          "color": "#f5f3f8"
+        },
+        {
+          "id": "share-4",
+          "type": "image",
+          "x": 48,
+          "y": 162,
+          "w": 381,
+          "h": 256,
+          "src": "assets/export.png"
+        },
+        {
+          "id": "share-5",
+          "type": "text",
+          "x": 459,
+          "y": 150,
+          "w": 452,
+          "h": 30,
+          "content": "PDF or standalone HTML",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "share-6",
+          "type": "text",
+          "x": 459,
+          "y": 184,
+          "w": 452,
+          "h": 80,
+          "content": "Export slides prints one page per slide or downloads a website. HTML embeds local media; external web boxes still need their host.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "share-7",
+          "type": "text",
+          "x": 459,
+          "y": 293,
+          "w": 452,
+          "h": 30,
+          "content": "Editable source",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "share-8",
+          "type": "text",
+          "x": 459,
+          "y": 327,
+          "w": 452,
+          "h": 80,
+          "content": "Save, then Sync to GitHub. Review the destination and file list before publishing. Open a linked deck with serve --github OWNER/REPO.",
+          "size": 20,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "share-9",
+          "type": "rectangle",
+          "x": 48,
+          "y": 449,
+          "w": 4,
+          "h": 36,
+          "color": "#009e9e"
+        },
+        {
+          "id": "share-10",
+          "type": "text",
+          "x": 62,
+          "y": 451,
+          "w": 840,
+          "h": 48,
+          "content": "Exports do not run Python. Capture any results you want to share before exporting.",
+          "size": 18,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    },
+    {
+      "id": "finish",
+      "title": "Your turn",
+      "elements": [
+        {
+          "id": "finish-1",
+          "type": "text",
+          "x": 48,
+          "y": 36,
+          "w": 875,
+          "h": 25,
+          "content": "08 / PRACTICE",
+          "size": 15,
+          "color": "#006d70",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "finish-2",
+          "type": "text",
+          "x": 46,
+          "y": 72,
+          "w": 870,
+          "h": 66,
+          "content": "Your turn",
+          "size": 43,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "finish-3",
+          "type": "image",
+          "x": 67,
+          "y": 175,
+          "w": 240,
+          "h": 240,
+          "src": "assets/SlideThreads.png"
+        },
+        {
+          "id": "finish-4",
+          "type": "text",
+          "x": 350,
+          "y": 158,
+          "w": 545,
+          "h": 48,
+          "content": "Make a copy of this deck.",
+          "size": 31,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "finish-5",
+          "type": "text",
+          "x": 350,
+          "y": 236,
+          "w": 50,
+          "h": 40,
+          "content": "01",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Mono"
+        },
+        {
+          "id": "finish-6",
+          "type": "text",
+          "x": 401,
+          "y": 236,
+          "w": 500,
+          "h": 58,
+          "content": "Rename the poll and edit one bar.",
+          "size": 23,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "finish-7",
+          "type": "text",
+          "x": 350,
+          "y": 304,
+          "w": 50,
+          "h": 40,
+          "content": "02",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Mono"
+        },
+        {
+          "id": "finish-8",
+          "type": "text",
+          "x": 401,
+          "y": 304,
+          "w": 500,
+          "h": 58,
+          "content": "Run the live cell with your own count.",
+          "size": 23,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "finish-9",
+          "type": "text",
+          "x": 350,
+          "y": 372,
+          "w": 50,
+          "h": 40,
+          "content": "03",
+          "size": 22,
+          "color": "#006d70",
+          "fontFamily": "Liberation Mono"
+        },
+        {
+          "id": "finish-10",
+          "type": "text",
+          "x": 401,
+          "y": 372,
+          "w": 500,
+          "h": 58,
+          "content": "Present it, then export a one-file website.",
+          "size": 23,
+          "color": "#19083b",
+          "fontFamily": "Liberation Sans"
+        },
+        {
+          "id": "finish-11",
+          "type": "text",
+          "x": 350,
+          "y": 450,
+          "w": 535,
+          "h": 42,
+          "content": "The original stays ready for the next walkthrough.",
+          "size": 18,
+          "color": "#494559",
+          "fontFamily": "Liberation Sans"
+        }
+      ]
+    }
+  ]
+}
