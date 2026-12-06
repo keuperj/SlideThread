@@ -15,7 +15,7 @@ def check(page, root):
     page.on('request', lambda req: runs.append(req) if req.url.endswith('/api/run') else None)
     palette = page.locator('#objectPalette')
     existing = palette.get_by_role('button', name='Add Python from file')
-    expect(palette.get_by_role('button')).to_have_count(14)
+    expect(palette.get_by_role('button')).to_have_count(15)
     palette.get_by_role('button', name='Add ellipse').click()
     expect(page.locator('#objects option:checked')).to_contain_text('ellipse')
     page.get_by_role('button', name='Remove object').click()

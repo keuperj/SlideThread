@@ -61,6 +61,7 @@ function thumbnail(s,i,height){
       if(fontFiles.has(e.fontFamily))text.style.fontFamily=e.fontFamily;
       text.textContent=type==='slideCounter'?`${i+1} / ${deck.slides.length}`:type==='currentDate'?dateFormatter.format(new Date()):e.content??'';
       if(type==='markdown')text.textContent=text.textContent.replace(/\*\*|__|^#{1,6} /gm,'');
+      if(type==='web')text.textContent=`Web · ${webURL(e.url)?.host||'Invalid URL'}`;
       if(type==='python')text.textContent=(e.presentation==='code'?sources.get(e.src)?.text:outputs.get(e.id)?.text)??`Python · ${e.src.split('/').pop()}`;
       if(type==='video'){text.textContent='▶';Object.assign(text.style,{height:h+'px',display:'grid',placeItems:'center',background:'#243b31',color:'white',fontSize:Math.min(w,h)*.35+'px'});}
       area.append(text);box.append(area);

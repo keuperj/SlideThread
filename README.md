@@ -63,6 +63,10 @@ External agents: start with [AGENTS.md](AGENTS.md) for collaboration and handoff
 3. Use `content` for text, Markdown, or delimiter-free LaTeX math. Use `src` for images, videos, and Python. Shapes are `rectangle`, `ellipse`, and `arrow`; `color` sets shape fill or text color, and `size` sets text size. Media must be in a browser-supported format.
 4. Run `python3 -m slidethreads check my-talk` to validate the layout, review the file diff, then click **Reload files**. Saves compare the loaded layout revision with the file on disk. A stale save is rejected, not merged. The UI offers explicit saves, not autosave.
 
+## Embed a web page
+
+Choose **Add web content** (globe), paste an HTTP(S) URL, and select **Apply URL**. Move or resize the box like other slide objects; double-click it or use **Edit web URL** to change the address. In presentation mode the page is interactive. An **Open** link is available if the site blocks embedding or requires features unavailable in the sandbox. Prefer a provider’s embed URL. The browser contacts the site directly; nothing is downloaded into the deck. HTML exports require a connection to show the page, while PDFs include its link.
+
 ## Style an object
 
 Select an object in slide or template edit mode and use **Duplicate object** in the inspector, or press **D**. The copy is selected, offset slightly, and placed one layer above the original. Media and Python objects keep their source-file links. **B** moves the selection back one layer, **F** moves it forward one layer, and **Delete** removes it. These shortcuts do not intercept typing in text, code, or property fields.

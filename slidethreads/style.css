@@ -31,3 +31,5 @@ body:not(.present) .object-view:not(.python) :is(iframe,video,img){pointer-event
 .code-pane textarea,.obj .code-pane .code-highlight{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:5px 32px 5px 6px;border:1px solid transparent;font:15px/1.35 monospace;letter-spacing:normal;white-space:pre;overflow:auto;tab-size:4;scrollbar-width:none}
 .obj .code-pane .code-highlight{pointer-events:none;color:#192f27}.code-pane textarea{background:transparent;color:transparent;caret-color:#192f27}.code-pane textarea::selection{background:#527bbb55}.obj .code-listing{flex:1;overflow:auto;background:#f3f7f3;padding:6px;tab-size:4;font:15px/1.35 monospace;white-space:pre-wrap}
 @media (forced-colors:active){.code-pane textarea{color:CanvasText;background:Canvas}.code-highlight{visibility:hidden}}
+
+.web-box{height:100%;display:flex;flex-direction:column;overflow:hidden;font:14px/1.35 system-ui}.web-box iframe{flex:1;min-height:0}.web-box a{padding:3px 6px;background:#eff4ef;color:#235941;overflow-wrap:anywhere}body:not(.present) .object-view .web-box{pointer-events:none}

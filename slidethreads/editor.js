@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id), node = tag => document.createElement(tag);
-const kinds = 'text rectangle ellipse arrow line leftBrace rightBrace emoji image video markdown latex python'.split(' ');
+const kinds = 'text rectangle ellipse arrow line leftBrace rightBrace emoji image video markdown latex python web'.split(' ');
 const templateFields = new Map([['slideCounter','Slide counter'],['currentDate','Current date']]);
 const supportsFont=e=>e.type==='text'||templateFields.has(e.type);
 const fontFiles=new Map(['Sans','Serif','Mono'].map(name=>[`Liberation ${name}`,`fonts/Liberation${name}-Regular.ttf`]));
@@ -154,6 +154,7 @@ function objectView(b,e) {
     if(e.type==='text') b.textContent=e.content;
     else if(e.type==='slideCounter') b.textContent=`${index+1} / ${deck.slides.length}`;
     else if(e.type==='currentDate') {b.dataset.currentDate='';b.textContent=dateFormatter.format(new Date());}
+    else if(e.type==='web')b.append(webView(document,e.url));
     else if(isGraphic(e))b.append(graphic(e));
     else if(['image','video'].includes(e.type)) {
       const m=node(e.type==='image'?'img':'video'); m.src=assetUrl(e.src); m.controls=true; b.append(m);
@@ -166,6 +167,7 @@ function objectView(b,e) {
     }
 }
 function inlineEdit(view,e) {
+  if(e.type==='web'){editWebURL(e.url,url=>{e.url=url;changed();draw();});return;}
   if(view.querySelector('.inline-edit'))return;
   const key='content' in e?'content':'src' in e?'src':'color';
   const input=node(key==='content'?'textarea':'input');input.className='inline-edit';
@@ -215,6 +217,7 @@ function properties(e) {
   };
   const grid=node('div');grid.className='grid';box.append(grid);['x','y','w','h'].forEach(k=>field(k,grid));
   if('content' in e) field('content'); if('src' in e) field('src');
+  if(e.type==='web'){const edit=inspectorIcon('web','Edit web URL');edit.onclick=()=>editWebURL(e.url,url=>{e.url=url;changed();draw();});box.append(edit);}
   if(supportsFont(e)){
     field('size');const label=node('label'),fonts=node('select');label.textContent='Font family';
     fonts.append(option('','System default'),...Array.from(fontFiles.keys(),name=>option(name,name)));fonts.value=e.fontFamily||'';
@@ -293,6 +296,7 @@ $('removeSlide').onclick=()=>{if(deck.slides.length>1&&confirm('Remove this slid
 function addObject(type,src,point){
   const e={id:uid(),type,x:80,y:80,w:400,h:120};
   if(type==='line')Object.assign(e,{w:240,h:32});
+  if(type==='web')Object.assign(e,{url:src,w:600,h:320});
   if(isBrace(e))Object.assign(e,{w:48,h:144});
   if(type==='emoji')Object.assign(e,{w:80,h:80,symbol:src??'⭐'});
   if(templateFields.has(type)){

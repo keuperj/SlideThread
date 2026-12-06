@@ -7,7 +7,9 @@ import tempfile
 from pathlib import Path
 
 
-KINDS = 'text rectangle ellipse arrow line leftBrace rightBrace emoji image video markdown latex python'.split()
+from urllib.parse import urlsplit
+
+KINDS = 'text rectangle ellipse arrow line leftBrace rightBrace emoji image video markdown latex python web'.split()
 INIT_SOURCE = '# Shared deck setup: put imports and helper functions here.\n'
 
 
@@ -20,7 +22,7 @@ def ensure_init(root):
     except FileExistsError:
         require(path.is_file(), 'Expected a file at code/init.py')
     return path
-TEMPLATE_KINDS = [kind for kind in KINDS if kind not in ('python', 'video')] + ['slideCounter', 'currentDate']
+TEMPLATE_KINDS = [kind for kind in KINDS if kind not in ('python', 'video', 'web')] + ['slideCounter', 'currentDate']
 
 
 def require(condition, message):
@@ -63,6 +65,11 @@ def validate(deck, root):
                 n = e.get(key)
                 require(type(n) in (int, float) and math.isfinite(n) and (key in ('x','y') or n > 0), 'Invalid geometry')
             kind = e['type']
+            if kind == 'web':
+                url = e.get('url')
+                require(isinstance(url,str) and not re.search(r'[\s\\\x00-\x1f\x7f]',url), 'Expected an absolute HTTP(S) web URL')
+                parts = urlsplit(url)
+                require(parts.scheme in ('http','https') and parts.username is None and parts.hostname and re.fullmatch(r'[A-Za-z0-9.:-]+',parts.hostname) and parts.port != 0, 'Expected an HTTP(S) web URL without credentials')
             if 'fontFamily' in e:
                 require(kind in ('text','slideCounter','currentDate') and e['fontFamily'] in ('Liberation Sans','Liberation Serif','Liberation Mono'), 'Unsupported object font family')
             if kind == 'line' and 'endpoints' in e:

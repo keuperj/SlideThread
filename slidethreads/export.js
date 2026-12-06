@@ -24,11 +24,13 @@ async function exportDocument(pdf){
   const make=(tag,text)=>{const el=doc.createElement(tag);if(text!==undefined)el.textContent=text;return el;};
   const meta=make('meta');meta.setAttribute('charset','utf-8');doc.head.prepend(meta);
   const viewport=make('meta');viewport.name='viewport';viewport.content='width=device-width, initial-scale=1';doc.head.append(viewport);
-  const policy=make('meta');policy.httpEquiv='Content-Security-Policy';policy.content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; frame-src about: data: blob:; worker-src blob:; base-uri 'none'; form-action 'none'";doc.head.append(policy);
+  const webOrigins=pdf?[]:[...new Set(model.slides.flatMap(s=>s.elements.filter(e=>e.type==='web').map(e=>webURL(e.url)?.origin).filter(Boolean)))];
+  const policy=make('meta');policy.httpEquiv='Content-Security-Policy';policy.content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data:; frame-src about: data: blob: "+webOrigins.join(' ')+"; worker-src blob:; base-uri 'none'; form-action 'none'";doc.head.append(policy);
   doc.head.append(make('style',`
 *{box-sizing:border-box}html,body{margin:0}body{font:14px/1.45 system-ui,sans-serif;background:#111;color:#192f27}
 .sheet{position:fixed;inset:0;display:grid;place-items:center;visibility:hidden}.sheet.current{visibility:visible}.slide{position:relative;overflow:hidden;width:960px;height:${h}px;transform:scale(var(--scale,1));flex:none}.sheet{grid-template-columns:0;grid-template-rows:0;align-content:center;justify-content:center}
 .item{position:absolute;overflow:hidden;white-space:pre-wrap;line-height:1.2;overflow-wrap:anywhere}.item img,.item video,.item iframe{width:100%;height:100%;object-fit:contain;border:0;display:block}.cell{display:flex;flex-direction:column}.cell pre{font:16px monospace;white-space:pre-wrap;overflow:auto;margin:0}.cell iframe{flex:1;min-height:0}.cell .source{background:#f3f7f3;padding:6px;max-height:50%}nav{position:fixed;bottom:6px;right:6px;display:flex;align-items:center;gap:8px;border-radius:6px;padding:4px 8px;background:#172a25;color:white}button{cursor:pointer}
+.web-box{height:100%;display:flex;flex-direction:column;overflow:hidden;font:14px/1.35 system-ui}.web-box iframe{flex:1;min-height:0}.web-box a{padding:3px 6px;background:#eff4ef;color:#235941;overflow-wrap:anywhere}
 @page{size:${size.width}px ${size.height}px;margin:0}@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white}nav{display:none}.sheet{position:relative;display:block;visibility:visible;width:${size.width}px;height:${size.height}px;overflow:hidden;break-after:page;break-inside:avoid}.sheet:last-of-type{break-after:auto}.slide{position:absolute;top:0;left:0;transform-origin:top left;transform:scale(${size.width/960})}.cell pre{overflow:hidden}}
 `));
   function asset(src){
@@ -83,6 +85,7 @@ async function exportDocument(pdf){
         case 'slideCounter':b.textContent=`${i+1} / ${model.slides.length}`;break;
         case 'currentDate':b.textContent=today;break;
         case 'leftBrace':case 'rightBrace':case 'emoji':case 'line':case 'rectangle':case 'arrow':case 'ellipse':b.append(graphic(e));break;
+        case 'web':b.append(webView(doc,e.url,pdf));break;
         case 'image':case 'video':{
           const still=e.type==='video'&&pdf,m=make(e.type==='video'&&!still?'video':'img');m.src=still?await poster(e.src):await asset(e.src);if(m.tagName==='VIDEO'){m.controls=true;m.preload='metadata';}b.append(m);break;
         }

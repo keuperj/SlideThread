@@ -1,5 +1,6 @@
 'use strict';
 const inspectorPaths={
+  web:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M2 12h20 M12 2c-6 5-6 15 0 20 6-5 6-15 0-20',
   duplicate:storyIcons.cloneSlide[1],
   line:'M3 19L21 5',
   leftBrace:'M16 2q-6 0-5 5t-5 5q6 0 5 5t5 5',rightBrace:'M8 2q6 0 5 5t5 5q-6 0-5 5t-5 5',emoji:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M7 14q5 7 10 0 M8 8h1 M15 8h1',
@@ -19,7 +20,7 @@ function inspectorIcon(kind,label,b=node('button')){
   icon.append(svgNode('path',{d:inspectorPaths[kind],fill:'none',stroke:'currentColor','stroke-width':1.7,'stroke-linecap':'round','stroke-linejoin':'round'}));
   labelButton(b,label);b.classList.add('inspector-icon');b.replaceChildren(icon);return b;
 }
-function allowedKind(kind){return templateEditing?!['python','pythonFile','video'].includes(kind):!templateFields.has(kind);}
+function allowedKind(kind){return templateEditing?!['python','pythonFile','video','web'].includes(kind):!templateFields.has(kind);}
 function layerControls(box,e){
   const list=elements(),i=list.indexOf(e),last=list.length-1,group=node('fieldset'),legend=node('legend');legend.textContent='Stacking order';group.append(legend);box.append(group);
   for(const [icon,label,to] of [['back','Send to back',0],['down','Move one layer backward',i-1],['up','Move one layer forward',i+1],['front','Bring to front',last]]){
@@ -68,11 +69,18 @@ function updatePalette(){
   }
 }
 function paletteButton(kind,choose){
-  const names={python:'New Python cell',pythonFile:'Add Python from file',markdown:'Add Markdown',latex:'Add LaTeX',leftBrace:'Add left brace',rightBrace:'Add right brace',emoji:'Add emoji'};
+  const names={python:'New Python cell',pythonFile:'Add Python from file',markdown:'Add Markdown',latex:'Add LaTeX',leftBrace:'Add left brace',rightBrace:'Add right brace',emoji:'Add emoji',web:'Add web content'};
   const b=inspectorIcon(kind,names[kind]??`Add ${(templateFields.get(kind)??kind).toLowerCase()}`);
   b.dataset.kind=kind;b.onclick=()=>choose(kind);return b;
 }
+function editWebURL(current,apply){
+  const dialog=$('webDialog'),input=$('webURL');input.value=current;input.setCustomValidity('');
+  input.oninput=()=>input.setCustomValidity('');$('webCancel').onclick=()=>dialog.close();
+  $('webForm').onsubmit=ev=>{ev.preventDefault();const url=webURL(input.value.trim());if(!url){input.setCustomValidity('Enter an absolute HTTP or HTTPS URL without credentials.');input.reportValidity();return;}dialog.close();apply(url.href);};
+  dialog.showModal();input.focus();input.select();
+}
 function chooseObject(kind,point){
+  if(kind==='web'){editWebURL('',url=>addObject(kind,url,point));return;}
   if(kind==='emoji')openEmojiPicker(symbol=>addObject(kind,symbol,point));else if(kind==='pythonFile')openCodePicker(point);else addObject(kind,undefined,point);
 }
 function initInspector(){

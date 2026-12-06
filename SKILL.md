@@ -57,6 +57,7 @@ For a **new deck only**, the following can replace the starter `deck.json`. It h
 | `latex` | A math expression in `content`, without delimiters. Escape backslashes in JSON: `"content":"\\frac{a}{b}"`. |
 | `rectangle`, `ellipse`, `arrow` | Optional fill `color`, `borderWidth` (0–64, default 0), `borderColor`, `borderStyle` (`solid`, `dashed`, `dotted`). Rectangles also accept `cornerRadius` (0–8192 logical units, default 0); the rendered radius is limited to half the shorter side of the border path. Add a separate text object for a label. |
 | `line` | Stroke `color`, `strokeWidth` (1–64, default 3), `lineStyle` (`solid`, `dashed`, `dotted`), `direction` (`horizontal`, `vertical`, `up`, `down`), and `heads` (`none`, `start`, `end`, `both`). Diagonals span the bounding box; their start is on the left. |
+| `web` | Slide-only sandboxed iframe. Use `url` for an absolute HTTP(S) address without credentials; prefer an embed URL. |
 | `image`, `video` | Deck-relative `src`, e.g. `assets/ridge.svg` or `assets/transect.webm`. Copy the actual media into the deck. |
 | `leftBrace`, `rightBrace` | Resize using `w`, `h`; optional `rotation` in clockwise degrees about the center. `color` sets the brace fill. |
 | `emoji` | Set `symbol` to a Unicode emoji, e.g. `"🚀"`. The icon fits inside `w` × `h` without stretching. |
@@ -65,7 +66,7 @@ For a **new deck only**, the following can replace the starter `deck.json`. It h
 
 All object types accept `opacity` (0–1, default 1), `shadow` (boolean, default false), `shadowColor`, `shadowX` and `shadowY` (−128 to 128), and `shadowBlur` (0–64). Colors from the picker use `#rrggbb`. Markdown and LaTeX use `color` for text. Set `backdrop` on image, video, or Python objects for a colored background; omit it for transparency.
 
-`template` is optional and paints behind every slide. Put repeated logos, rules, and footers in `template.elements` rather than copying them per slide. It accepts all static object types, not `python` or `video`. Set `backgroundColor` to `#rrggbb`, `backgroundImage` to an `assets/` path, and `backgroundFit` to `cover` or `contain`. Set `resolution` with integer `width` and `height` (160–8192 each); the default is 1920 × 1080. Changing aspect ratio does not reflow content. To transfer a template with its images, use **Edit template → Export / Import**; a `.sttemplate.json` package is not a deck.
+`template` is optional and paints behind every slide. Put repeated logos, rules, and footers in `template.elements` rather than copying them per slide. It accepts all static object types, not `python`, `video`, or `web`. Set `backgroundColor` to `#rrggbb`, `backgroundImage` to an `assets/` path, and `backgroundFit` to `cover` or `contain`. Set `resolution` with integer `width` and `height` (160–8192 each); the default is 1920 × 1080. Changing aspect ratio does not reflow content. To transfer a template with its images, use **Edit template → Export / Import**; a `.sttemplate.json` package is not a deck.
 
 ## Modify and manage
 
