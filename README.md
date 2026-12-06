@@ -6,6 +6,8 @@ A local-first slide studio for people and coding agents. The deck folder is the 
 
 ## Try it
 
+[Project website](https://keuperj.github.io/SlideThread/) · [Demo deck](examples/slidethreads-demo/README.md)
+
 Start with [**SlideThreads Demo**](examples/slidethreads-demo/README.md), a 14-slide tour built around a reading-group poll. You can edit the chart, run the vote calculation, and present the results.
 
 On Linux or macOS, install Python 3.10+, `uv` (Python cells), and `pandoc` (Markdown and LaTeX). From the repository root:
